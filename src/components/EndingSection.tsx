@@ -1,5 +1,13 @@
-import React from 'react';
-import { Camera, Eye, ImagePlus, Link2, RotateCcw, Share2 } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import {
+  Camera,
+  Eye,
+  ImagePlus,
+  Link2,
+  RotateCcw,
+  Share2,
+  ShieldCheck,
+} from 'lucide-react';
 import { WEDDING_DATA } from '../data/weddingData';
 import { PhotoEditorTab } from '../utils/photoStorage';
 import { FadeInSection } from './FadeInSection';
@@ -12,6 +20,7 @@ interface EndingSectionProps {
   onReplayOpening?: () => void;
   onToggleGuestMode: () => void;
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
+  onOpenAdmin?: () => void;
   onShowToast: (msg: string) => void;
 }
 
@@ -23,10 +32,37 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
   onReplayOpening,
   onToggleGuestMode,
   onOpenPhotoEditor,
+  onOpenAdmin,
   onShowToast,
 }) => {
   const { couple, date, venue } = WEDDING_DATA;
   const isKc = variant === 'kc';
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current !== null) {
+        window.clearTimeout(tapTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleFooterTap = () => {
+    if (!onOpenAdmin) return;
+    tapCountRef.current += 1;
+    if (tapTimerRef.current !== null) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      onOpenAdmin();
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1500);
+  };
 
   const getShareUrl = () =>
     `${window.location.origin}${window.location.pathname}?format=${activeFormat}&guest=1`;
@@ -119,6 +155,16 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
 
       {!guestMode && (
         <div className="owner-tools-bar">
+          {onOpenAdmin && (
+            <button
+              type="button"
+              className="owner-tool-btn"
+              onClick={onOpenAdmin}
+            >
+              <ShieldCheck size={13} />
+              <span>관리자 모드</span>
+            </button>
+          )}
           <button
             type="button"
             className="owner-tool-btn"
@@ -149,7 +195,14 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
       )}
 
       <footer className="card-footer">
-        <p className="footer-brand">SANGWON &amp; HWAYOUNG · 2027. 05. 09</p>
+        <p className="footer-brand" onClick={handleFooterTap}>
+          SANGWON &amp; HWAYOUNG · 2027. 05. 09
+        </p>
+        {!guestMode && (
+          <p className="footer-admin-hint">
+            하객 화면에서도 위 문구를 빠르게 3번 누르면 관리자 모드가 열립니다
+          </p>
+        )}
       </footer>
     </FadeInSection>
   );

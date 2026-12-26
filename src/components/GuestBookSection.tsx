@@ -1,26 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PenLine, Trash2, X } from 'lucide-react';
-import { GuestBookEntry, WEDDING_DATA } from '../data/weddingData';
+import { GuestBookEntry } from '../data/weddingData';
+import {
+  createGuestBookEntry,
+  deleteGuestBookEntry,
+  fetchGuestBook,
+  loadLocalGuestBook,
+} from '../utils/cloudSync';
 import { FadeInSection } from './FadeInSection';
 
 interface GuestBookSectionProps {
   onShowToast: (msg: string) => void;
 }
 
-const STORAGE_KEY = 'wedding-guestbook-entries-v1';
-
 export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
   onShowToast,
 }) => {
-  const [entries, setEntries] = useState<GuestBookEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved) as GuestBookEntry[];
-    } catch {
-      // ignore
-    }
-    return WEDDING_DATA.initialGuestBook;
-  });
+  const [entries, setEntries] = useState<GuestBookEntry[]>(() =>
+    loadLocalGuestBook()
+  );
 
   const [writeOpen, setWriteOpen] = useState(false);
   const [writer, setWriter] = useState('');
@@ -30,16 +28,19 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
   const [deleteTarget, setDeleteTarget] = useState<GuestBookEntry | null>(null);
   const [deletePassword, setDeletePassword] = useState('');
 
-  const persist = (next: GuestBookEntry[]) => {
-    setEntries(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  };
+  useEffect(() => {
+    let active = true;
+    fetchGuestBook().then((result) => {
+      if (active && result.items.length > 0) {
+        setEntries(result.items);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!writer.trim() || !message.trim()) {
       onShowToast('이름과 축하 메시지를 모두 입력해 주세요.');
@@ -59,21 +60,26 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
       createdAt: formattedDate,
     };
 
-    persist([newEntry, ...entries]);
+    const next = [newEntry, ...entries];
+    setEntries(next);
     setWriter('');
     setPassword('');
     setMessage('');
     setWriteOpen(false);
+    await createGuestBookEntry(newEntry, next);
     onShowToast('따뜻한 축하 메시지가 등록되었습니다.');
   };
 
-  const handleDelete = (e: React.FormEvent) => {
+  const handleDelete = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deleteTarget) return;
     if (deletePassword === deleteTarget.password || deletePassword === '0509') {
-      persist(entries.filter((item) => item.id !== deleteTarget.id));
+      const next = entries.filter((item) => item.id !== deleteTarget.id);
+      const targetId = deleteTarget.id;
+      setEntries(next);
       setDeleteTarget(null);
       setDeletePassword('');
+      await deleteGuestBookEntry(targetId, next);
       onShowToast('방명록 글이 삭제되었습니다.');
     } else {
       onShowToast('비밀번호가 일치하지 않습니다.');

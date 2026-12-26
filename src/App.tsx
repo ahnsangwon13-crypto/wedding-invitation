@@ -14,6 +14,7 @@ import { AccountSection } from './components/AccountSection';
 import { SnapSection } from './components/SnapSection';
 import { EndingSection } from './components/EndingSection';
 import { PhotoEditorModal } from './components/PhotoEditorModal';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { Format2Invitation } from './components/format2/Format2Invitation';
 import {
   clearCustomPhotos,
@@ -23,6 +24,11 @@ import {
   PhotoEditorTab,
   saveCustomPhotos,
 } from './utils/photoStorage';
+import {
+  fetchCloudPhotos,
+  isCloudConfigured,
+  pushCloudPhotos,
+} from './utils/cloudSync';
 
 export type InvitationFormat = 1 | 2;
 
@@ -39,16 +45,42 @@ export const App: React.FC = () => {
   const [photos, setPhotos] = useState<CustomPhotosState>(DEFAULT_PHOTOS_STATE);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorTab, setEditorTab] = useState<PhotoEditorTab>('cover');
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === '1';
+  });
   const [guestMode, setGuestMode] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('guest') === '1';
   });
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const cloudPushTimer = useRef<number | null>(null);
+  const latestPhotosRef = useRef<CustomPhotosState>(DEFAULT_PHOTOS_STATE);
+
+  const loadAllPhotos = useCallback(async () => {
+    const localLoaded = await loadCustomPhotos();
+    latestPhotosRef.current = localLoaded;
+    setPhotos(localLoaded);
+
+    if (isCloudConfigured()) {
+      const cloudLoaded = await fetchCloudPhotos();
+      if (cloudLoaded) {
+        latestPhotosRef.current = cloudLoaded;
+        setPhotos(cloudLoaded);
+        saveCustomPhotos(cloudLoaded).catch(() => {});
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    loadCustomPhotos().then((loaded) => setPhotos(loaded));
-  }, []);
+    loadAllPhotos();
+    return () => {
+      if (cloudPushTimer.current !== null) {
+        window.clearTimeout(cloudPushTimer.current);
+      }
+    };
+  }, [loadAllPhotos]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -81,14 +113,44 @@ export const App: React.FC = () => {
     [activeFormat, showToast]
   );
 
-  const handlePhotosChange = useCallback((next: CustomPhotosState) => {
-    setPhotos(next);
-    saveCustomPhotos(next).catch(() => {});
-  }, []);
+  const handlePhotosChange = useCallback(
+    (next: CustomPhotosState) => {
+      latestPhotosRef.current = next;
+      setPhotos(next);
+      saveCustomPhotos(next).catch(() => {});
+
+      if (isCloudConfigured()) {
+        if (cloudPushTimer.current !== null) {
+          window.clearTimeout(cloudPushTimer.current);
+        }
+        cloudPushTimer.current = window.setTimeout(() => {
+          pushCloudPhotos(latestPhotosRef.current).catch(() => {});
+        }, 700);
+      }
+    },
+    []
+  );
+
+  const handleSyncPhotosNow = useCallback(async () => {
+    if (!isCloudConfigured()) {
+      showToast('먼저 실시간 연동 설정을 완료해 주세요.');
+      return;
+    }
+    const res = await pushCloudPhotos(latestPhotosRef.current);
+    if (res.synced) {
+      showToast('사진·프로필이 클라우드에 동기화되었습니다.');
+    } else {
+      showToast(res.error || '클라우드 동기화에 실패했습니다.');
+    }
+  }, [showToast]);
 
   const handleResetPhotos = useCallback(async () => {
     await clearCustomPhotos();
+    latestPhotosRef.current = DEFAULT_PHOTOS_STATE;
     setPhotos(DEFAULT_PHOTOS_STATE);
+    if (isCloudConfigured()) {
+      pushCloudPhotos(DEFAULT_PHOTOS_STATE).catch(() => {});
+    }
     showToast('기본 이미지로 초기화되었습니다.');
   }, [showToast]);
 
@@ -96,6 +158,18 @@ export const App: React.FC = () => {
     setEditorTab(tab);
     setEditorOpen(true);
   }, []);
+
+  const openAdmin = useCallback(() => {
+    setAdminOpen(true);
+  }, []);
+
+  const openEditorFromAdmin = useCallback(
+    (tab: PhotoEditorTab) => {
+      setAdminOpen(false);
+      openEditor(tab);
+    },
+    [openEditor]
+  );
 
   const isUrlForcedGuest =
     new URLSearchParams(window.location.search).get('guest') === '1';
@@ -172,6 +246,7 @@ export const App: React.FC = () => {
               showToast('하객에게 보이는 화면으로 전환되었습니다.');
             }}
             onOpenPhotoEditor={openEditor}
+            onOpenAdmin={openAdmin}
             onShowToast={showToast}
           />
         ) : (
@@ -238,6 +313,7 @@ export const App: React.FC = () => {
                 showToast('하객에게 보이는 화면으로 전환되었습니다.');
               }}
               onOpenPhotoEditor={openEditor}
+              onOpenAdmin={openAdmin}
               onShowToast={showToast}
             />
           </React.Fragment>
@@ -251,6 +327,17 @@ export const App: React.FC = () => {
           onChange={handlePhotosChange}
           onReset={handleResetPhotos}
           onClose={() => setEditorOpen(false)}
+          onShowToast={showToast}
+        />
+
+        {/* Smartphone Couple Admin Dashboard Modal */}
+        <AdminDashboardModal
+          open={adminOpen}
+          photos={photos}
+          onClose={() => setAdminOpen(false)}
+          onOpenPhotoEditor={openEditorFromAdmin}
+          onSyncPhotosNow={handleSyncPhotosNow}
+          onCloudConfigSaved={loadAllPhotos}
           onShowToast={showToast}
         />
 

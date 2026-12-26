@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { WEDDING_DATA } from '../../data/weddingData';
 
 interface KcOpeningOverlayProps {
@@ -12,24 +12,59 @@ export const KcOpeningOverlay: React.FC<KcOpeningOverlayProps> = ({
 }) => {
   const [fading, setFading] = useState(false);
   const { couple, date } = WEDDING_DATA;
+  const onFinishRef = useRef(onFinish);
+  const finishedRef = useRef(false);
+  const dismissTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
+
+  const finishOnce = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    onFinishRef.current();
+  }, []);
+
+  const dismissImmediately = useCallback(() => {
+    setFading(true);
+    if (dismissTimerRef.current !== null) {
+      window.clearTimeout(dismissTimerRef.current);
+    }
+    dismissTimerRef.current = window.setTimeout(() => {
+      finishOnce();
+    }, 220);
+  }, [finishOnce]);
 
   useEffect(() => {
     if (!visible) return;
+    finishedRef.current = false;
     setFading(false);
 
     const fadeTimer = window.setTimeout(() => {
       setFading(true);
-    }, 1500);
+    }, 1350);
 
     const endTimer = window.setTimeout(() => {
-      onFinish();
-    }, 2200);
+      finishOnce();
+    }, 2000);
+
+    // Hard safety timeout so the fixed overlay can never remain stuck on mobile WebViews
+    const safetyTimer = window.setTimeout(() => {
+      setFading(true);
+      finishOnce();
+    }, 2800);
 
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(endTimer);
+      window.clearTimeout(safetyTimer);
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
     };
-  }, [visible, onFinish]);
+  }, [visible, finishOnce]);
 
   if (!visible) return null;
 
@@ -37,10 +72,10 @@ export const KcOpeningOverlay: React.FC<KcOpeningOverlayProps> = ({
     <div
       className={`kc-opening-overlay ${fading ? 'is-fading' : ''}`}
       role="presentation"
-      onClick={() => {
-        setFading(true);
-        window.setTimeout(onFinish, 320);
-      }}
+      onClick={dismissImmediately}
+      onTouchStart={dismissImmediately}
+      onPointerDown={dismissImmediately}
+      onWheel={dismissImmediately}
     >
       <div className="kc-opening-inner">
         <span className="kc-opening-eyebrow">INVITATION</span>

@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CalendarCheck, Check, X } from 'lucide-react';
 import { RsvpSubmission } from '../data/weddingData';
+import {
+  loadLocalRsvps,
+  RSVP_UPDATED_EVENT,
+  submitRsvp,
+} from '../utils/cloudSync';
 import { FadeInSection } from './FadeInSection';
 
 interface RsvpSectionProps {
   onShowToast: (msg: string) => void;
 }
 
-const STORAGE_KEY = 'wedding-rsvp-submissions-v1';
-
 export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
   const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [side, setSide] = useState<'groom' | 'bride'>('groom');
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [name, setName] = useState('');
@@ -18,17 +22,21 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
   const [guests, setGuests] = useState(1);
   const [meal, setMeal] = useState<'yes' | 'no' | 'undecided'>('yes');
   const [message, setMessage] = useState('');
-  const [submittedCount, setSubmittedCount] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as RsvpSubmission[]).length : 0;
-    } catch {
-      return 0;
-    }
-  });
+  const [submittedCount, setSubmittedCount] = useState<number>(
+    () => loadLocalRsvps().length
+  );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const syncCount = () => {
+      setSubmittedCount(loadLocalRsvps().length);
+    };
+    window.addEventListener(RSVP_UPDATED_EVENT, syncCount);
+    return () => window.removeEventListener(RSVP_UPDATED_EVENT, syncCount);
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!name.trim()) {
       onShowToast('성함을 입력해 주세요.');
       return;
@@ -46,16 +54,12 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
       createdAt: new Date().toLocaleDateString('ko-KR'),
     };
 
+    setSubmitting(true);
     try {
-      const existingRaw = localStorage.getItem(STORAGE_KEY);
-      const existing: RsvpSubmission[] = existingRaw
-        ? JSON.parse(existingRaw)
-        : [];
-      const updated = [entry, ...existing];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      setSubmittedCount(updated.length);
-    } catch {
-      // ignore storage errors
+      await submitRsvp(entry);
+      setSubmittedCount(loadLocalRsvps().length);
+    } finally {
+      setSubmitting(false);
     }
 
     setOpen(false);
@@ -250,8 +254,12 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
                 />
               </div>
 
-              <button type="submit" className="primary-pill-btn full-width">
-                참석 의사 전달하기
+              <button
+                type="submit"
+                className="primary-pill-btn full-width"
+                disabled={submitting}
+              >
+                {submitting ? '전달 중...' : '참석 의사 전달하기'}
               </button>
             </form>
           </div>

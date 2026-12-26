@@ -21,6 +21,7 @@ interface Format2InvitationProps {
   guestMode: boolean;
   onToggleGuestMode: () => void;
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
+  onOpenAdmin: () => void;
   onShowToast: (msg: string) => void;
 }
 
@@ -38,6 +39,7 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
   guestMode,
   onToggleGuestMode,
   onOpenPhotoEditor,
+  onOpenAdmin,
   onShowToast,
 }) => {
   const [openingVisible, setOpeningVisible] = useState<boolean>(() => {
@@ -137,6 +139,7 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
         onReplayOpening={handleReplayOpening}
         onToggleGuestMode={onToggleGuestMode}
         onOpenPhotoEditor={onOpenPhotoEditor}
+        onOpenAdmin={onOpenAdmin}
         onShowToast={onShowToast}
       />
     </>
