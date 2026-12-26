@@ -1,0 +1,160 @@
+import React, { useState } from 'react';
+import { BookOpen, ChevronDown, X } from 'lucide-react';
+import { WEDDING_DATA } from '../../data/weddingData';
+import { GalleryPhotoItem } from '../../utils/photoStorage';
+import { FadeInSection } from '../FadeInSection';
+
+interface KcInterviewSectionProps {
+  galleryPhotos: GalleryPhotoItem[];
+  fallbackPhoto: string;
+}
+
+export const KcInterviewSection: React.FC<KcInterviewSectionProps> = ({
+  galleryPhotos,
+  fallbackPhoto,
+}) => {
+  const { interview } = WEDDING_DATA;
+  const [openId, setOpenId] = useState<string | null>(interview.list[0]?.id ?? null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const photoA = galleryPhotos[0]?.src || fallbackPhoto;
+  const photoB = galleryPhotos[1]?.src || galleryPhotos[0]?.src || fallbackPhoto;
+
+  return (
+    <FadeInSection className="section kc-interview-section" id="interview">
+      <div className="section-header">
+        <span className="section-eng">{interview.engTitle}</span>
+        <h2 className="section-title">{interview.title}</h2>
+      </div>
+
+      <p className="kc-interview-desc">
+        {interview.description.split('\n').map((line, i) => (
+          <React.Fragment key={i}>
+            {line}
+            {i === 0 && <br />}
+          </React.Fragment>
+        ))}
+      </p>
+
+      {/* Editorial 2-photo visual pair */}
+      <div className="kc-interview-photos" aria-hidden="true">
+        <div className="kc-interview-photo-frame left">
+          <img src={photoA} alt="" />
+        </div>
+        <div className="kc-interview-photo-frame right">
+          <img src={photoB} alt="" />
+        </div>
+      </div>
+
+      {/* Inline expandable Q&A accordion */}
+      <div className="kc-interview-list">
+        {interview.list.map((item) => {
+          const isOpen = openId === item.id;
+          return (
+            <div
+              key={item.id}
+              className={`kc-qa-card ${isOpen ? 'is-open' : ''}`}
+            >
+              <button
+                type="button"
+                className="kc-qa-trigger"
+                onClick={() => setOpenId(isOpen ? null : item.id)}
+                aria-expanded={isOpen}
+              >
+                <span className="kc-qa-question">{item.question}</span>
+                <ChevronDown size={15} className="kc-qa-chevron" />
+              </button>
+
+              {isOpen && (
+                <div className="kc-qa-body">
+                  {item.answer.map((line, idx) =>
+                    line === '' ? (
+                      <div key={idx} className="kc-qa-spacer" />
+                    ) : (
+                      <p
+                        key={idx}
+                        className={
+                          line.startsWith('신랑 ') || line.startsWith('신부 ')
+                            ? 'kc-qa-speaker'
+                            : 'kc-qa-text'
+                        }
+                      >
+                        {line}
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        className="outline-pill-btn kc-interview-read-btn"
+        onClick={() => setModalOpen(true)}
+      >
+        <BookOpen size={14} />
+        <span>두 사람의 인터뷰 전체 읽기</span>
+      </button>
+
+      {/* Full Editorial Interview Reader Modal */}
+      {modalOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="우리 두 사람의 이야기"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="modal-sheet kc-interview-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <span className="modal-eng">{interview.engTitle}</span>
+                <h3 className="modal-title">{interview.title}</h3>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setModalOpen(false)}
+                aria-label="닫기"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="kc-interview-modal-list">
+              {interview.list.map((item) => (
+                <article key={item.id} className="kc-interview-modal-item">
+                  <h4 className="kc-interview-modal-q">{item.question}</h4>
+                  <div className="kc-interview-modal-a">
+                    {item.answer.map((line, idx) =>
+                      line === '' ? (
+                        <div key={idx} className="kc-qa-spacer" />
+                      ) : (
+                        <p
+                          key={idx}
+                          className={
+                            line.startsWith('신랑 ') || line.startsWith('신부 ')
+                              ? 'kc-qa-speaker'
+                              : 'kc-qa-text'
+                          }
+                        >
+                          {line}
+                        </p>
+                      )
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </FadeInSection>
+  );
+};

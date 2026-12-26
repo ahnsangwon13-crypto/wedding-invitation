@@ -1,0 +1,1187 @@
+/* ==========================================================================
+   FORMAT 2 — Modeled after https://theirmood.com/card/kcVXiy7cf1
+   Theme: bg_theme_white (#FFFFFF) + theme_emp_color_black (#111111)
+   Cover: mainScreen v8 (Full-bleed 393:590 + white script + 9TH MAY 2027)
+   ========================================================================== */
+
+.page-backdrop.is-format-2 {
+  --bg-outer: #ececec;
+  --bg-paper: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-soft: #f6f6f6;
+  --bg-tint: #f1f1f1;
+
+  --ink-primary: #141414;
+  --ink-secondary: #4a4a4a;
+  --ink-muted: #888888;
+
+  --accent-brown: #181818;
+  --accent-brown-deep: #000000;
+  --accent-brown-light: #c8c8c8;
+  --accent-sun: #c94c4c;
+  --accent-groom: #4c5b69;
+  --accent-bride: #9a6c6c;
+
+  --border-hairline: #ededed;
+  --border-soft: #dfdfdf;
+  --shadow-card: 0 22px 64px rgba(0, 0, 0, 0.08);
+  --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.045);
+
+  --font-serif-en: 'Bona Nova SC', 'Bona Nova', 'Noto Serif', Georgia, serif;
+  --font-serif-num: 'Noto Serif', Georgia, serif;
+  --font-script: 'Pinyon Script', 'Cormorant Garamond', Georgia, cursive;
+
+  background: #ececec;
+}
+
+.mcard-shell.is-format-2 {
+  background-color: #ffffff;
+  background-image: none;
+}
+
+/* Format 2 Floating Top Bar over dark full-bleed cover */
+.mcard-shell.is-format-2 .floating-edit-pill,
+.mcard-shell.is-format-2 .bgm-toggle {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(20, 20, 20, 0.14);
+  color: #141414;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.mcard-shell.is-format-2 .bgm-toggle.is-playing {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+}
+
+.mcard-shell.is-format-2 .format-switcher {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(20, 20, 20, 0.14);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.mcard-shell.is-format-2 .format-switcher-btn.is-active {
+  background: #141414;
+  color: #ffffff;
+}
+
+/* Section rhythm on crisp white canvas */
+.mcard-shell.is-format-2 .section {
+  padding: 76px 26px;
+}
+
+.mcard-shell.is-format-2 .section + .section {
+  border-top: 1px solid #f0f0f0;
+}
+
+.mcard-shell.is-format-2 .section-eng {
+  font-family: var(--font-serif-en);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: #8a8a8a;
+}
+
+.mcard-shell.is-format-2 .section-title {
+  font-size: 20px;
+  font-weight: 400;
+  color: #111111;
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   0-A. Opening Animation Overlay (openingAnimation v1 · pure neutral monochrome)
+   -------------------------------------------------------------------------- */
+.kc-opening-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(
+      circle at 50% 42%,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(250, 250, 250, 0.97) 60%,
+      rgba(246, 246, 246, 0.98) 100%
+    );
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-opening-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kc-opening-inner {
+  text-align: center;
+  animation: kcOpeningRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kcOpeningRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kc-opening-eyebrow {
+  display: block;
+  font-family: var(--font-serif-en);
+  font-size: 10.5px;
+  letter-spacing: 0.32em;
+  color: #7A7A7A;
+  margin-bottom: 10px;
+}
+
+.kc-opening-script {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 46px;
+  line-height: 1.15;
+  color: #161616;
+  letter-spacing: 0.02em;
+}
+
+.kc-opening-line {
+  width: 34px;
+  height: 1px;
+  background: #D4D4D4;
+  margin: 18px auto 16px;
+}
+
+.kc-opening-names {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: #141414;
+}
+
+.kc-opening-heart {
+  display: inline-block;
+  margin: 0 10px;
+  font-size: 12px;
+  color: #444444;
+  vertical-align: middle;
+}
+
+.kc-opening-date {
+  margin: 8px 0 0;
+  font-family: var(--font-serif-num);
+  font-size: 12.5px;
+  letter-spacing: 0.2em;
+  color: #666666;
+}
+
+.kc-opening-skip {
+  display: inline-block;
+  margin-top: 32px;
+  font-size: 11px;
+  color: #999999;
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   0-B. Hero Cover (Authentic mainScreen.type: v8)
+   -------------------------------------------------------------------------- */
+.kc-hero-cover {
+  position: relative;
+  background: #ffffff;
+}
+
+.kc-v8-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 393 / 590;
+  overflow: hidden;
+  background: #e9e9e9;
+  --kc-photo-y: 0px;
+  --kc-text-y: 0px;
+  --kc-text-opacity: 1;
+}
+
+/* Layer 1: Background Photo Layer (glides downward relative to stage on scroll) */
+.kc-v8-photo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translate3d(0, var(--kc-photo-y), 0);
+  will-change: transform;
+}
+
+.kc-v8-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kc-v8-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.kc-v8-particle {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+  animation: kcSnowDrift linear infinite;
+}
+
+@keyframes kcSnowDrift {
+  0% {
+    transform: translateY(-8px) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(620px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+.kc-v8-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.16) 0%,
+    rgba(0, 0, 0, 0) 24%,
+    rgba(0, 0, 0, 0) 50%,
+    rgba(0, 0, 0, 0.34) 76%,
+    rgba(0, 0, 0, 0.56) 100%
+  );
+  pointer-events: none;
+}
+
+.kc-cover-edit-btn {
+  position: absolute;
+  right: 14px;
+  top: 78px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(20, 20, 20, 0.5);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.kc-cover-edit-btn:hover {
+  background: rgba(20, 20, 20, 0.78);
+}
+
+/* Layer 2: Foreground Typography Layer (glides upward independently on scroll) */
+.kc-v8-txt-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 12px 24px;
+  color: #ffffff;
+  pointer-events: none;
+  transform: translate3d(0, var(--kc-text-y), 0);
+  opacity: var(--kc-text-opacity);
+  will-change: transform, opacity;
+}
+
+.kc-v8-txt-top {
+  text-align: center;
+  padding: 0 4px 18px;
+}
+
+.kc-v8-script {
+  display: block;
+  font-family: var(--font-script);
+  font-size: 82px;
+  line-height: 0.78;
+  color: #ffffff;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.28);
+}
+
+.kc-v8-script-line1 {
+  transform: translateX(-10px);
+}
+
+.kc-v8-script-line2 {
+  transform: translateX(12px);
+}
+
+.kc-v8-txt-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-serif-num);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  line-height: 25px;
+  padding: 0 20px;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+.kc-hero-footer {
+  position: relative;
+  z-index: 6;
+  padding: 34px 26px 26px;
+  text-align: center;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.kc-hero-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.kc-hero-name {
+  font-size: 19px;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: #111111;
+}
+
+.kc-hero-sep {
+  width: 1px;
+  height: 16px;
+  background: #cccccc;
+}
+
+.kc-hero-datetime {
+  margin: 0;
+  font-size: 13.5px;
+  color: #555555;
+  letter-spacing: 0.03em;
+}
+
+.kc-hero-venue {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #111111;
+  letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------------------------------------
+   1. Intro overrides (crisp monochrome card)
+   -------------------------------------------------------------------------- */
+.mcard-shell.is-format-2 .parents-card {
+  background: #fafafa;
+  border-color: #ececec;
+  border-radius: 10px;
+}
+
+.mcard-shell.is-format-2 .intro-ornament {
+  color: #b5b5b5;
+}
+
+.mcard-shell.is-format-2 .intro-ornament span {
+  background: #e4e4e4;
+}
+
+/* --------------------------------------------------------------------------
+   2. Interview Section (kcVXiy7cf1 signature section)
+   -------------------------------------------------------------------------- */
+.kc-interview-section {
+  background: #fafafa;
+}
+
+.kc-interview-desc {
+  margin: -14px 0 26px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #555555;
+}
+
+.kc-interview-photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.kc-interview-photo-frame {
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ebebeb;
+  border: 1px solid #e6e6e6;
+}
+
+.kc-interview-photo-frame.right {
+  transform: translateY(10px);
+}
+
+.kc-interview-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kc-interview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 28px 0 24px;
+  text-align: left;
+}
+
+.kc-qa-card {
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.kc-qa-card.is-open {
+  border-color: #1c1c1c;
+}
+
+.kc-qa-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kc-qa-question {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #141414;
+  letter-spacing: 0.01em;
+}
+
+.kc-qa-chevron {
+  flex-shrink: 0;
+  color: #666666;
+  transition: transform 0.25s ease;
+}
+
+.kc-qa-card.is-open .kc-qa-chevron {
+  transform: rotate(180deg);
+  color: #111111;
+}
+
+.kc-qa-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid #f2f2f2;
+  padding-top: 12px;
+}
+
+.kc-qa-speaker {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.kc-qa-text {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #4a4a4a;
+  word-break: keep-all;
+}
+
+.kc-qa-text:last-child {
+  margin-bottom: 0;
+}
+
+.kc-qa-spacer {
+  height: 10px;
+}
+
+.kc-interview-modal {
+  max-width: 400px;
+}
+
+.kc-interview-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.kc-interview-modal-item {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ededed;
+}
+
+.kc-interview-modal-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.kc-interview-modal-q {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
+}
+
+/* --------------------------------------------------------------------------
+   3. Profile overrides (horizontal crisp monochrome editorial cards)
+   -------------------------------------------------------------------------- */
+.mcard-shell.is-format-2 .profile-card {
+  background: #ffffff;
+  border: 1px solid #e9e9e9;
+  border-radius: 10px;
+  padding: 20px 12px 18px;
+  box-shadow: none;
+}
+
+.mcard-shell.is-format-2 .profile-avatar-wrap {
+  width: 82px;
+  height: 98px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e6;
+  box-shadow: none;
+}
+
+.mcard-shell.is-format-2 .groom-monogram {
+  background: linear-gradient(145deg, #f3f3f3, #e4e4e4);
+  color: #2b2b2b;
+}
+
+.mcard-shell.is-format-2 .bride-monogram {
+  background: linear-gradient(145deg, #f7f4f4, #eae4e4);
+  color: #3a3030;
+}
+
+.mcard-shell.is-format-2 .profile-badge.groom {
+  background: #f2f4f6;
+  color: #3f4f5e;
+}
+
+.mcard-shell.is-format-2 .profile-badge.bride {
+  background: #f7f1f1;
+  color: #845959;
+}
+
+.mcard-shell.is-format-2 .profile-tags span {
+  background: #f4f4f4;
+  color: #222222;
+}
+
+/* --------------------------------------------------------------------------
+   4. Calendar & D-Day overrides (monochrome black circle highlight)
+   -------------------------------------------------------------------------- */
+.mcard-shell.is-format-2 .calendar-section {
+  background: #fafafa;
+}
+
+.mcard-shell.is-format-2 .calendar-card {
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+}
+
+.mcard-shell.is-format-2 .calendar-month-label {
+  color: #111111;
+}
+
+.mcard-shell.is-format-2 .calendar-cell.is-wedding-day .calendar-day-num {
+  background: #111111;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+.mcard-shell.is-format-2 .calendar-day-time {
+  color: #111111;
+}
+
+.mcard-shell.is-format-2 .dday-unit {
+  background: #ffffff;
+  border-color: #e6e6e6;
+  border-radius: 8px;
+}
+
+.mcard-shell.is-format-2 .dday-caption strong {
+  color: #000000;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. Wedding Notice Tabs (포토부스 안내 · 주차 안내 — NO 피로연 안내)
+   -------------------------------------------------------------------------- */
+.kc-notice-section {
+  background: #fafafa;
+}
+
+.kc-notice-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kc-notice-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e2e2;
+  background: #ffffff;
+  color: #666666;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.kc-notice-tab.is-active {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+}
+
+.kc-notice-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.kc-notice-card-title {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.kc-notice-card-body p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #4f4f4f;
+  word-break: keep-all;
+}
+
+.kc-notice-card-body p:last-child {
+  margin-bottom: 0;
+}
+
+.kc-notice-highlight {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  font-size: 12px;
+  color: #1c1c1c;
+  word-break: keep-all;
+}
+
+/* --------------------------------------------------------------------------
+   6. Gallery overrides — 2-column 10:13 Album (kcVXiy7cf1 gallery.type: album)
+   -------------------------------------------------------------------------- */
+.gallery-grid.is-album-2col {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.gallery-grid.is-album-2col .gallery-tile {
+  aspect-ratio: 10 / 13;
+  border-radius: 4px;
+}
+
+.mcard-shell.is-format-2 .gallery-more-btn {
+  border-radius: 8px;
+  border-color: #dcdcdc;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+.mcard-shell.is-format-2 .gallery-more-btn:hover {
+  border-color: #141414;
+}
+
+/* --------------------------------------------------------------------------
+   7. Mid-Page Editorial Photo Divider (Pure Monochrome Magazine Style)
+   -------------------------------------------------------------------------- */
+.kc-middle-divider-section {
+  padding: 72px 26px 80px;
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.kc-divider-header {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.kc-divider-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #1c1c1c;
+}
+
+.kc-divider-photo-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.kc-divider-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kc-slot-edit-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(20, 20, 20, 0.52);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.kc-slot-edit-btn:hover {
+  background: rgba(20, 20, 20, 0.78);
+}
+
+.kc-divider-footer {
+  padding-top: 76px;
+  text-align: center;
+}
+
+.kc-divider-date-block {
+  margin-bottom: 34px;
+}
+
+.kc-divider-date-block p {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.68;
+  letter-spacing: 0.02em;
+  color: #1c1c1c;
+}
+
+.kc-divider-script {
+  margin: 0 0 42px;
+  font-family: var(--font-script);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.12;
+  color: #111111;
+  letter-spacing: 0.01em;
+}
+
+.kc-divider-couple {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #1c1c1c;
+}
+
+.kc-divider-slash {
+  display: inline-block;
+  margin: 0 12px;
+  color: #8c8c8c;
+  font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   8. Swipeable Account Section (account.type: swipe)
+   -------------------------------------------------------------------------- */
+.kc-account-section {
+  background: #fafafa;
+}
+
+.kc-account-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-bottom: 1px solid #e3e3e3;
+  margin-bottom: 16px;
+}
+
+.kc-account-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 12px 8px;
+  font-size: 14px;
+  color: #888888;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.kc-account-tab.is-active {
+  color: #111111;
+  font-weight: 500;
+}
+
+.kc-account-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1px;
+  height: 2px;
+  background: #111111;
+}
+
+.kc-account-swipe-stage {
+  touch-action: pan-y;
+}
+
+.kc-account-card {
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+  padding: 18px 18px;
+  text-align: left;
+}
+
+.kc-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kc-account-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.kc-account-role {
+  font-size: 12px;
+  color: #888888;
+}
+
+.kc-account-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.kc-account-bank-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #444444;
+}
+
+.kc-account-bank {
+  font-weight: 500;
+  color: #111111;
+}
+
+.kc-account-number {
+  letter-spacing: 0.02em;
+}
+
+.kc-account-copy-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid #1c1c1c;
+  background: #1c1c1c;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.kc-account-copy-btn:hover {
+  opacity: 0.86;
+}
+
+.kc-account-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.kc-account-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d6d6d6;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.kc-account-dots span.is-active {
+  width: 18px;
+  border-radius: 999px;
+  background: #141414;
+}
+
+/* --------------------------------------------------------------------------
+   9. Snap Guide (Format 2 numbered points)
+   -------------------------------------------------------------------------- */
+.kc-snap-guide {
+  margin-bottom: 4px;
+}
+
+.kc-snap-points {
+  list-style: none;
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  background: #fafafa;
+  border: 1px solid #ededed;
+  border-radius: 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kc-snap-points li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #333333;
+}
+
+.kc-snap-num {
+  font-family: var(--font-serif-num);
+  font-size: 11px;
+  font-weight: 700;
+  color: #111111;
+  background: #eaeaea;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   10. Editorial Ending Photo Section (Feathered Monochrome Portrait)
+   -------------------------------------------------------------------------- */
+.ending-section.is-kc-ending {
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 56px;
+}
+
+.kc-ending-editorial-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 26px 34px;
+  text-align: left;
+}
+
+.kc-ending-editorial-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.kc-ending-hairline {
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: #1c1c1c;
+  margin-bottom: 18px;
+}
+
+.kc-ending-witness {
+  margin: 0;
+  font-family: 'Noto Serif', 'Bona Nova', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #141414;
+  letter-spacing: 0.01em;
+}
+
+.kc-ending-editorial-date {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #141414;
+  white-space: nowrap;
+}
+
+.ending-section.is-kc-ending .ending-photo-wrap {
+  aspect-ratio: 4 / 5;
+  background: #f2f2f2;
+}
+
+.ending-section.is-kc-ending .ending-photo {
+  filter: none;
+  display: block;
+}
+
+.ending-section.is-kc-ending .ending-fade-top {
+  height: 92px;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.84) 26%,
+    rgba(255, 255, 255, 0.36) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.ending-section.is-kc-ending .ending-fade-bottom {
+  height: 112px;
+  background: linear-gradient(
+    0deg,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.88) 28%,
+    rgba(255, 255, 255, 0.4) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.kc-ending-light-caption {
+  position: absolute;
+  left: 24px;
+  right: auto;
+  bottom: 24%;
+  z-index: 3;
+  text-align: left;
+  pointer-events: none;
+}
+
+.kc-ending-ment {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45), 0 0 3px rgba(0, 0, 0, 0.28);
+}
+
+.kc-ending-edit-btn {
+  top: 22px;
+  right: 16px;
+}
+
+.share-actions.is-kc-share {
+  padding-top: 26px;
+}
+
+.mcard-shell.is-format-2 .owner-tools-bar {
+  flex-wrap: wrap;
+}
+
+/* Crisp monochrome buttons & cards across shared sections */
+.mcard-shell.is-format-2 .outline-pill-btn {
+  border-color: #1c1c1c;
+  color: #141414;
+  background: #ffffff;
+}
+
+.mcard-shell.is-format-2 .outline-pill-btn:hover {
+  background: #141414;
+  color: #ffffff;
+}
+
+.mcard-shell.is-format-2 .primary-pill-btn {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+}
+
+.mcard-shell.is-format-2 .primary-pill-btn:hover {
+  background: #000000;
+}
+
+.mcard-shell.is-format-2 .rsvp-card,
+.mcard-shell.is-format-2 .guestbook-card,
+.mcard-shell.is-format-2 .nav-app-btn,
+.mcard-shell.is-format-2 .share-btn {
+  background: #ffffff;
+  border-color: #e5e5e5;
+  border-radius: 10px;
+}
+
+.mcard-shell.is-format-2 .toast-pill {
+  background: rgba(17, 17, 17, 0.94);
+  color: #ffffff;
+}
+
+.mcard-shell.is-format-2 .editor-cover-preview {
+  aspect-ratio: 393 / 590;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-v8-particle {
+    animation: none;
+    display: none;
+  }
+}

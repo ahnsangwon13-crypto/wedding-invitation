@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" width="960" height="1200">
+  <defs>
+    <linearGradient id="endBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E6E6E6"/>
+      <stop offset="32%" stop-color="#CCCCCC"/>
+      <stop offset="68%" stop-color="#A6A6A6"/>
+      <stop offset="100%" stop-color="#8C8C8C"/>
+    </linearGradient>
+    <radialGradient id="endLight" cx="46%" cy="34%" r="58%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="56%" stop-color="#DCDCDC" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8C8C8C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="1200" fill="url(#endBg)"/>
+  <rect width="960" height="1200" fill="url(#endLight)"/>
+  <!-- Subtle architectural studio window light geometry (pure neutral monochrome) -->
+  <g stroke="#FFFFFF" fill="none" stroke-linecap="round" opacity="0.34">
+    <rect x="132" y="150" width="420" height="620" stroke-width="1.2"/>
+    <line x1="342" y1="150" x2="342" y2="770" stroke-width="1"/>
+    <line x1="132" y1="458" x2="552" y2="458" stroke-width="1"/>
+    <path d="M190 910 L190 540 A290 290 0 0 1 770 540 L770 910" stroke-width="0.9" opacity="0.6"/>
+  </g>
+  <text x="480" y="540" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="40" letter-spacing="5" fill="#FFFFFF" opacity="0.88">Forever Begins</text>
+  <text x="480" y="592" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="7" fill="#FFFFFF" opacity="0.76">SANGWON · HWAYOUNG</text>
+</svg>

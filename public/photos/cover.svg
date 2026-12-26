@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2EAE0"/>
+      <stop offset="52%" stop-color="#E7DBD0"/>
+      <stop offset="100%" stop-color="#D8C6B5"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="68%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#FFFBF5" stop-opacity="0.88"/>
+      <stop offset="60%" stop-color="#F7EFE4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E4D5C6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="archGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6F0" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#E6D7C7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <rect width="900" height="1200" fill="url(#sun)"/>
+  <!-- Soft architectural window arch -->
+  <path d="M160 1120 V430 C160 250 290 130 450 130 C610 130 740 250 740 430 V1120 Z" fill="url(#archGrad)" stroke="#C6B19C" stroke-width="1.5" opacity="0.9"/>
+  <path d="M196 1120 V438 C196 280 310 168 450 168 C590 168 704 280 704 438 V1120" fill="none" stroke="#B79E86" stroke-width="1" stroke-dasharray="3 6" opacity="0.65"/>
+  <!-- Delicate botanical olive/eucalyptus line art -->
+  <g stroke="#8E755C" fill="none" stroke-linecap="round" opacity="0.72">
+    <path d="M220 980 C295 820 355 680 418 525" stroke-width="1.8"/>
+    <path d="M286 845 C242 812 222 775 232 752 C264 762 288 796 286 845 Z" fill="#C9B6A2" fill-opacity="0.28" stroke-width="1.3"/>
+    <path d="M322 762 C368 742 405 710 412 686 C378 682 342 708 322 762 Z" fill="#C9B6A2" fill-opacity="0.28" stroke-width="1.3"/>
+    <path d="M358 672 C314 635 298 594 312 572 C345 588 368 625 358 672 Z" fill="#C9B6A2" fill-opacity="0.25" stroke-width="1.3"/>
+    <path d="M390 595 C436 575 466 544 472 518 C438 520 404 548 390 595 Z" fill="#C9B6A2" fill-opacity="0.25" stroke-width="1.3"/>
+    <!-- Right floral stem -->
+    <path d="M680 1010 C612 855 566 720 515 565" stroke-width="1.8"/>
+    <path d="M618 872 C664 838 686 800 676 778 C644 788 616 822 618 872 Z" fill="#BFA891" fill-opacity="0.26" stroke-width="1.3"/>
+    <path d="M582 780 C534 756 502 722 496 696 C530 694 566 724 582 780 Z" fill="#BFA891" fill-opacity="0.26" stroke-width="1.3"/>
+    <path d="M548 680 C594 648 612 608 598 586 C565 600 542 634 548 680 Z" fill="#BFA891" fill-opacity="0.24" stroke-width="1.3"/>
+  </g>
+  <!-- Interlocking minimalist wedding rings -->
+  <g transform="translate(450, 448)">
+    <circle cx="-30" cy="0" r="46" fill="none" stroke="#8C7158" stroke-width="2" opacity="0.82"/>
+    <circle cx="30" cy="0" r="46" fill="none" stroke="#A68B70" stroke-width="2" opacity="0.82"/>
+    <circle cx="-30" cy="-46" r="5" fill="#FBF8F3" stroke="#8C7158" stroke-width="1.5"/>
+  </g>
+  <!-- Subtle editorial monogram -->
+  <text x="450" y="615" text-anchor="middle" font-family="Georgia, serif" font-size="34" letter-spacing="10" fill="#6F5A46" opacity="0.85">S &amp; H</text>
+  <line x1="395" y1="646" x2="505" y2="646" stroke="#A68D74" stroke-width="1" opacity="0.7"/>
+  <text x="450" y="692" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" letter-spacing="3" fill="#8B735B" opacity="0.85">May 9, 2027</text>
+  <!-- Subtle helper badge -->
+  <rect x="275" y="1015" width="350" height="44" rx="22" fill="#FBF8F3" fill-opacity="0.78" stroke="#CBB8A4" stroke-width="1"/>
+  <text x="450" y="1043" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7D6752">표지 사진 · 하단 [사진 편집]에서 교체 가능</text>
+</svg>

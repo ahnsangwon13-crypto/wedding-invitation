@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F3ECE3"/><stop offset="100%" stop-color="#DFCEBC"/></linearGradient></defs>
+  <rect width="800" height="1000" fill="url(#g1)"/>
+  <rect x="70" y="70" width="660" height="860" fill="none" stroke="#B69E86" stroke-width="1.5" opacity="0.6"/>
+  <path d="M240 760 C310 560 400 420 520 260" fill="none" stroke="#8C735B" stroke-width="2" opacity="0.6"/>
+  <circle cx="400" cy="460" r="110" fill="#FBF8F3" fill-opacity="0.5" stroke="#B39B83" stroke-width="1.2"/>
+  <text x="400" y="454" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#765F4A">01</text>
+  <text x="400" y="492" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="#927B64">SPRING PROMISE</text>
+  <text x="400" y="885" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#8C735B" opacity="0.8">웨딩 사진 1 · 교체 가능</text>
+</svg>
