@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { GalleryPhotoItem, PhotoEditorTab } from '../utils/photoStorage';
 import { FadeInSection } from './FadeInSection';
+import { ModalPortal } from './ModalPortal';
 
 interface GallerySectionProps {
   photos: GalleryPhotoItem[];
@@ -127,6 +128,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       )}
 
       {activeIndex !== null && photos[activeIndex] && (
+        <ModalPortal>
         <div
           className="lightbox-backdrop"
           role="dialog"
@@ -191,6 +193,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             )}
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

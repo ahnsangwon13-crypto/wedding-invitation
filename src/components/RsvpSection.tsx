@@ -7,6 +7,7 @@ import {
   submitRsvp,
 } from '../utils/cloudSync';
 import { FadeInSection } from './FadeInSection';
+import { ModalPortal } from './ModalPortal';
 
 interface RsvpSectionProps {
   onShowToast: (msg: string) => void;
@@ -105,6 +106,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
       </div>
 
       {open && (
+        <ModalPortal>
         <div
           className="modal-backdrop"
           role="dialog"
@@ -264,6 +266,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onShowToast }) => {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

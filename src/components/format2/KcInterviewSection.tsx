@@ -3,6 +3,7 @@ import { BookOpen, ChevronDown, X } from 'lucide-react';
 import { WEDDING_DATA } from '../../data/weddingData';
 import { GalleryPhotoItem } from '../../utils/photoStorage';
 import { FadeInSection } from '../FadeInSection';
+import { ModalPortal } from '../ModalPortal';
 
 interface KcInterviewSectionProps {
   galleryPhotos: GalleryPhotoItem[];
@@ -101,6 +102,7 @@ export const KcInterviewSection: React.FC<KcInterviewSectionProps> = ({
 
       {/* Full Editorial Interview Reader Modal */}
       {modalOpen && (
+        <ModalPortal>
         <div
           className="modal-backdrop"
           role="dialog"
@@ -154,6 +156,7 @@ export const KcInterviewSection: React.FC<KcInterviewSectionProps> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

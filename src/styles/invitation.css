@@ -193,7 +193,7 @@ img {
 
 .fade-section.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 /* Generic Section Spacing & Headers */
@@ -1578,20 +1578,30 @@ img {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 120;
   background: rgba(34, 27, 22, 0.54);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: max(16px, env(safe-area-inset-top)) 16px
+    max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .modal-sheet {
   width: 100%;
   max-width: 390px;
-  max-height: 88vh;
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin: auto;
   background: var(--bg-paper);
   border-radius: 18px;
   border: 1px solid var(--border-soft);

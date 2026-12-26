@@ -441,14 +441,11 @@
   border: 1px solid #e6e6e6;
 }
 
-.kc-interview-photo-frame.right {
-  transform: translateY(10px);
-}
-
 .kc-interview-photo-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
 }
 
 .kc-interview-list {

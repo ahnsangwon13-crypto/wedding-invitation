@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Phone, MessageSquare, X } from 'lucide-react';
 import { WEDDING_DATA } from '../data/weddingData';
 import { FadeInSection } from './FadeInSection';
+import { ModalPortal } from './ModalPortal';
 
 export const IntroSection: React.FC = () => {
   const [contactOpen, setContactOpen] = useState(false);
@@ -66,6 +67,7 @@ export const IntroSection: React.FC = () => {
       </button>
 
       {contactOpen && (
+        <ModalPortal>
         <div
           className="modal-backdrop"
           role="dialog"
@@ -146,6 +148,7 @@ export const IntroSection: React.FC = () => {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

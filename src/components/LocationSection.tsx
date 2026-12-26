@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Navigation, Phone, X, ZoomIn } from 'lucide-react';
 import { WEDDING_DATA } from '../data/weddingData';
 import { FadeInSection } from './FadeInSection';
+import { ModalPortal } from './ModalPortal';
 
 interface LocationSectionProps {
   onShowToast: (msg: string) => void;
@@ -139,6 +140,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
 
       {/* Full-size Map Zoom Lightbox */}
       {mapZoomOpen && (
+        <ModalPortal>
         <div
           className="lightbox-backdrop"
           role="dialog"
@@ -165,6 +167,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             />
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

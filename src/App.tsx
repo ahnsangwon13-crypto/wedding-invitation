@@ -377,6 +377,7 @@ export const App: React.FC = () => {
           </div>
         )}
       </main>
+      <div id="modal-root" />
     </div>
   );
 };

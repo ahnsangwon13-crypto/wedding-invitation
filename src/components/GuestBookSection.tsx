@@ -8,6 +8,7 @@ import {
   loadLocalGuestBook,
 } from '../utils/cloudSync';
 import { FadeInSection } from './FadeInSection';
+import { ModalPortal } from './ModalPortal';
 
 interface GuestBookSectionProps {
   onShowToast: (msg: string) => void;
@@ -137,6 +138,7 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
 
       {/* Write Modal */}
       {writeOpen && (
+        <ModalPortal>
         <div
           className="modal-backdrop"
           role="dialog"
@@ -213,10 +215,12 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Delete Modal */}
       {deleteTarget && (
+        <ModalPortal>
         <div
           className="modal-backdrop"
           role="dialog"
@@ -262,6 +266,7 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
     </FadeInSection>
   );

@@ -62,7 +62,7 @@ export const KcMiddleBanner: React.FC<KcMiddleBannerProps> = ({
         <p className="kc-divider-script">Wedding invitation</p>
 
         <p className="kc-divider-couple">
-          <span>An Sangwon</span>
+          <span>Ahn Sangwon</span>
           <span className="kc-divider-slash" aria-hidden="true">
             /
           </span>
