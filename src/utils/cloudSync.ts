@@ -13,7 +13,12 @@ export interface CloudSyncConfig {
   appsScriptUrl: string;
 }
 
-const CONFIG_STORAGE_KEY = 'wedding-cloud-sync-config-v1';
+export const DEFAULT_SUPABASE_URL = 'https://ibykhlpgbnyvzcopfuaq.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY =
+  'sb_publishable_6HritD1rEhztfrx1fDSGIQ_0zprA-lc';
+export const WEDDING_PHOTOS_BUCKET = 'wedding-photos';
+
+const CONFIG_STORAGE_KEY = 'wedding-cloud-sync-config-v2';
 export const RSVP_STORAGE_KEY = 'wedding-rsvp-submissions-v1';
 export const GUESTBOOK_STORAGE_KEY = 'wedding-guestbook-entries-v1';
 
@@ -21,12 +26,17 @@ export const RSVP_UPDATED_EVENT = 'wedding-rsvp-updated';
 
 function getEnvDefaults(): CloudSyncConfig {
   const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
-  const supabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
-  const supabaseAnonKey = (env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+  const envSupabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
+  const envSupabaseKey = (env.VITE_SUPABASE_ANON_KEY ?? '').trim();
   const appsScriptUrl = (env.VITE_APPS_SCRIPT_URL ?? '').trim();
 
+  const supabaseUrl = envSupabaseUrl || DEFAULT_SUPABASE_URL;
+  const supabaseAnonKey = envSupabaseKey || DEFAULT_SUPABASE_ANON_KEY;
+
   let provider: CloudProvider = 'none';
-  if (supabaseUrl && supabaseAnonKey) {
+  if (appsScriptUrl && !envSupabaseUrl && !envSupabaseKey) {
+    provider = 'apps_script';
+  } else if (supabaseUrl && supabaseAnonKey) {
     provider = 'supabase';
   } else if (appsScriptUrl) {
     provider = 'apps_script';
@@ -80,7 +90,9 @@ export function saveCloudSyncConfig(config: CloudSyncConfig): CloudSyncConfig {
   return normalized;
 }
 
-export function isCloudConfigured(config: CloudSyncConfig = getCloudSyncConfig()): boolean {
+export function isCloudConfigured(
+  config: CloudSyncConfig = getCloudSyncConfig()
+): boolean {
   if (config.provider === 'supabase') {
     return Boolean(config.supabaseUrl && config.supabaseAnonKey);
   }
@@ -88,6 +100,15 @@ export function isCloudConfigured(config: CloudSyncConfig = getCloudSyncConfig()
     return Boolean(config.appsScriptUrl);
   }
   return false;
+}
+
+export function isSupabaseActive(
+  config: CloudSyncConfig = getCloudSyncConfig()
+): boolean {
+  return (
+    config.provider === 'supabase' &&
+    Boolean(config.supabaseUrl && config.supabaseAnonKey)
+  );
 }
 
 export function getActiveCloudLabel(
@@ -99,19 +120,62 @@ export function getActiveCloudLabel(
   return '로컬 전용';
 }
 
-function supabaseHeaders(config: CloudSyncConfig, extra?: Record<string, string>) {
-  return {
+/**
+ * Supabase auth headers supporting both new `sb_publishable_...` keys
+ * (apikey header only) and legacy JWT `eyJ...` anon keys (apikey + Bearer).
+ */
+function supabaseAuthHeaders(
+  config: CloudSyncConfig,
+  extra?: Record<string, string>
+): Record<string, string> {
+  const headers: Record<string, string> = {
     apikey: config.supabaseAnonKey,
-    Authorization: `Bearer ${config.supabaseAnonKey}`,
-    'Content-Type': 'application/json',
+  };
+  if (config.supabaseAnonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${config.supabaseAnonKey}`;
+  }
+  return {
+    ...headers,
     ...extra,
   };
+}
+
+function supabaseHeaders(
+  config: CloudSyncConfig,
+  extra?: Record<string, string>
+): Record<string, string> {
+  return supabaseAuthHeaders(config, {
+    'Content-Type': 'application/json',
+    ...extra,
+  });
+}
+
+async function formatSupabaseHttpError(res: Response): Promise<string> {
+  try {
+    const text = await res.text();
+    if (text) {
+      const parsed = JSON.parse(text) as {
+        code?: string;
+        message?: string;
+        hint?: string;
+      };
+      if (parsed.code === '42501') {
+        return `권한 필요 (HTTP ${res.status}): Supabase SQL Editor에서 anon 역할에 테이블 GRANT 권한을 부여해 주세요.`;
+      }
+      if (parsed.message) {
+        return `HTTP ${res.status}: ${parsed.message}`;
+      }
+    }
+  } catch {
+    // fallback to status code
+  }
+  return `HTTP ${res.status}`;
 }
 
 async function fetchWithTimeout(
   input: string,
   init?: RequestInit,
-  timeoutMs = 9000
+  timeoutMs = 10000
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -128,6 +192,141 @@ function notifyRsvpUpdated() {
   } catch {
     // ignore
   }
+}
+
+// ============================================================================
+// Supabase Storage Photo Upload (Fast CDN URLs)
+// ============================================================================
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) {
+    throw new Error('올바르지 않은 이미지 데이터 형식입니다.');
+  }
+  const meta = dataUrl.slice(0, commaIdx);
+  const base64 = dataUrl.slice(commaIdx + 1);
+  const mimeMatch = meta.match(/data:([^;]+);/i);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('이미지 변환 실패'));
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Uploads a compressed JPEG data URL or Blob to Supabase public Storage
+ * bucket (`wedding-photos`) and returns the public CDN URL.
+ */
+export async function uploadWeddingPhoto(
+  dataUrlOrBlob: string | Blob,
+  slotName: string
+): Promise<string> {
+  const config = getCloudSyncConfig();
+  if (!isSupabaseActive(config)) {
+    return typeof dataUrlOrBlob === 'string'
+      ? dataUrlOrBlob
+      : blobToDataUrl(dataUrlOrBlob);
+  }
+
+  const blob =
+    typeof dataUrlOrBlob === 'string'
+      ? dataUrlToBlob(dataUrlOrBlob)
+      : dataUrlOrBlob;
+  const contentType = blob.type || 'image/jpeg';
+  const ext =
+    contentType.includes('png')
+      ? 'png'
+      : contentType.includes('webp')
+      ? 'webp'
+      : 'jpg';
+  const safeSlot =
+    slotName
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'photo';
+  const filename = `${safeSlot}-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 7)}.${ext}`;
+
+  const uploadUrl = `${config.supabaseUrl}/storage/v1/object/${WEDDING_PHOTOS_BUCKET}/${encodeURIComponent(
+    filename
+  )}`;
+
+  const res = await fetchWithTimeout(
+    uploadUrl,
+    {
+      method: 'POST',
+      headers: supabaseAuthHeaders(config, {
+        'Content-Type': contentType,
+        'x-upsert': 'true',
+        'cache-control': '31536000',
+      }),
+      body: blob,
+    },
+    25000
+  );
+
+  if (!res.ok) {
+    throw new Error(await formatSupabaseHttpError(res));
+  }
+
+  return `${config.supabaseUrl}/storage/v1/object/public/${WEDDING_PHOTOS_BUCKET}/${encodeURIComponent(
+    filename
+  )}`;
+}
+
+/**
+ * Replaces any local base64 `data:` images inside CustomPhotosState with
+ * uploaded public CDN URLs from the `wedding-photos` Storage bucket so
+ * `wedding_site_state` stays lightweight and loads fast on every guest phone.
+ */
+export async function ensurePhotosUploadedToStorage(
+  state: CustomPhotosState
+): Promise<CustomPhotosState> {
+  if (!isSupabaseActive()) return state;
+
+  const uploadIfDataUrl = async (src: string, slot: string): Promise<string> => {
+    if (!src || !src.startsWith('data:')) return src;
+    return uploadWeddingPhoto(src, slot);
+  };
+
+  const [cover, middle, ending, groomProfile, brideProfile] = await Promise.all([
+    uploadIfDataUrl(state.cover, 'cover'),
+    uploadIfDataUrl(state.middle, 'middle'),
+    uploadIfDataUrl(state.ending, 'ending'),
+    uploadIfDataUrl(state.groomProfile, 'groom-profile'),
+    uploadIfDataUrl(state.brideProfile, 'bride-profile'),
+  ]);
+
+  const gallery = await Promise.all(
+    state.gallery.map(async (item, index) => {
+      if (!item.src || !item.src.startsWith('data:')) return item;
+      const cdnUrl = await uploadWeddingPhoto(item.src, `gallery-${index + 1}`);
+      return { ...item, src: cdnUrl };
+    })
+  );
+
+  return {
+    ...state,
+    cover,
+    middle,
+    ending,
+    groomProfile,
+    brideProfile,
+    gallery,
+  };
 }
 
 // ============================================================================
@@ -200,10 +399,10 @@ export async function fetchRsvps(): Promise<{
   try {
     if (config.provider === 'supabase') {
       const res = await fetchWithTimeout(
-        `${config.supabaseUrl}/rest/v1/wedding_rsvps?select=*&order=created_at.desc`,
+        `${config.supabaseUrl}/rest/v1/wedding_rsvps?select=*&order=inserted_at.desc`,
         { headers: supabaseHeaders(config) }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(await formatSupabaseHttpError(res));
       const rows = (await res.json()) as Record<string, unknown>[];
       const normalized = Array.isArray(rows) ? rows.map(normalizeRsvpRow) : [];
       saveLocalRsvps(normalized);
@@ -269,7 +468,7 @@ export async function submitRsvp(
           }),
         }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(await formatSupabaseHttpError(res));
       return { synced: true };
     }
 
@@ -316,7 +515,7 @@ export async function deleteRsvp(
           headers: supabaseHeaders(config),
         }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(await formatSupabaseHttpError(res));
       return { synced: true };
     }
 
@@ -396,10 +595,10 @@ export async function fetchGuestBook(): Promise<{
   try {
     if (config.provider === 'supabase') {
       const res = await fetchWithTimeout(
-        `${config.supabaseUrl}/rest/v1/wedding_guestbook?select=*&order=created_at.desc`,
+        `${config.supabaseUrl}/rest/v1/wedding_guestbook?select=*&order=inserted_at.desc`,
         { headers: supabaseHeaders(config) }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(await formatSupabaseHttpError(res));
       const rows = (await res.json()) as Record<string, unknown>[];
       if (Array.isArray(rows) && rows.length > 0) {
         const normalized = rows.map(normalizeGuestBookRow);
@@ -438,7 +637,7 @@ export async function fetchGuestBook(): Promise<{
 export async function createGuestBookEntry(
   entry: GuestBookEntry,
   nextList: GuestBookEntry[]
-): Promise<{ synced: boolean }> {
+): Promise<{ synced: boolean; error?: string }> {
   saveLocalGuestBook(nextList);
   const config = getCloudSyncConfig();
   if (!isCloudConfigured(config)) return { synced: false };
@@ -459,7 +658,10 @@ export async function createGuestBookEntry(
           }),
         }
       );
-      return { synced: res.ok };
+      if (!res.ok) {
+        return { synced: false, error: await formatSupabaseHttpError(res) };
+      }
+      return { synced: true };
     }
 
     if (config.provider === 'apps_script') {
@@ -474,8 +676,11 @@ export async function createGuestBookEntry(
       });
       return { synced: res.ok };
     }
-  } catch {
-    // graceful fallback
+  } catch (err) {
+    return {
+      synced: false,
+      error: err instanceof Error ? err.message : '방명록 클라우드 저장 실패',
+    };
   }
   return { synced: false };
 }
@@ -483,7 +688,7 @@ export async function createGuestBookEntry(
 export async function deleteGuestBookEntry(
   id: string,
   nextList: GuestBookEntry[]
-): Promise<{ synced: boolean }> {
+): Promise<{ synced: boolean; error?: string }> {
   saveLocalGuestBook(nextList);
   const config = getCloudSyncConfig();
   if (!isCloudConfigured(config)) return { synced: false };
@@ -497,7 +702,10 @@ export async function deleteGuestBookEntry(
           headers: supabaseHeaders(config),
         }
       );
-      return { synced: res.ok };
+      if (!res.ok) {
+        return { synced: false, error: await formatSupabaseHttpError(res) };
+      }
+      return { synced: true };
     }
 
     if (config.provider === 'apps_script') {
@@ -512,14 +720,17 @@ export async function deleteGuestBookEntry(
       });
       return { synced: res.ok };
     }
-  } catch {
-    // graceful fallback
+  } catch (err) {
+    return {
+      synced: false,
+      error: err instanceof Error ? err.message : '방명록 클라우드 삭제 실패',
+    };
   }
   return { synced: false };
 }
 
 // ============================================================================
-// Photos & Profile Cloud Sync
+// Photos & Profile Cloud Sync (`wedding_site_state` + `wedding-photos` bucket)
 // ============================================================================
 
 export async function fetchCloudPhotos(): Promise<CustomPhotosState | null> {
@@ -529,7 +740,7 @@ export async function fetchCloudPhotos(): Promise<CustomPhotosState | null> {
   try {
     if (config.provider === 'supabase') {
       const res = await fetchWithTimeout(
-        `${config.supabaseUrl}/rest/v1/wedding_settings?id=eq.main&select=data`,
+        `${config.supabaseUrl}/rest/v1/wedding_site_state?id=eq.main&select=data`,
         { headers: supabaseHeaders(config) }
       );
       if (!res.ok) return null;
@@ -564,14 +775,18 @@ export async function fetchCloudPhotos(): Promise<CustomPhotosState | null> {
 
 export async function pushCloudPhotos(
   state: CustomPhotosState
-): Promise<{ synced: boolean; error?: string }> {
+): Promise<{ synced: boolean; state?: CustomPhotosState; error?: string }> {
   const config = getCloudSyncConfig();
   if (!isCloudConfigured(config)) return { synced: false };
 
   try {
     if (config.provider === 'supabase') {
+      // Ensure any base64 data URLs are uploaded to `wedding-photos` Storage
+      // so `wedding_site_state` only stores lightweight public CDN URLs.
+      const cleanState = await ensurePhotosUploadedToStorage(state);
+
       const res = await fetchWithTimeout(
-        `${config.supabaseUrl}/rest/v1/wedding_settings`,
+        `${config.supabaseUrl}/rest/v1/wedding_site_state`,
         {
           method: 'POST',
           headers: supabaseHeaders(config, {
@@ -579,14 +794,14 @@ export async function pushCloudPhotos(
           }),
           body: JSON.stringify({
             id: 'main',
-            data: state,
+            data: cleanState,
             updated_at: new Date().toISOString(),
           }),
         },
         15000
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return { synced: true };
+      if (!res.ok) throw new Error(await formatSupabaseHttpError(res));
+      return { synced: true, state: cleanState };
     }
 
     if (config.provider === 'apps_script') {
@@ -604,7 +819,7 @@ export async function pushCloudPhotos(
         15000
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return { synced: true };
+      return { synced: true, state };
     }
   } catch (err) {
     return {
@@ -639,14 +854,15 @@ export async function testCloudConnection(
         { headers: supabaseHeaders(config) }
       );
       if (!res.ok) {
+        const detail = await formatSupabaseHttpError(res);
         return {
           ok: false,
-          message: `Supabase 연결 실패 (HTTP ${res.status}). 테이블 및 RLS 정책을 확인해 주세요.`,
+          message: `Supabase 연결 실패 (${detail})`,
         };
       }
       return {
         ok: true,
-        message: 'Supabase 연결 성공! 실시간 동기화가 준비되었습니다.',
+        message: 'Supabase 연결 성공! RSVP·방명록·사진 실시간 동기화가 준비되었습니다.',
       };
     }
 

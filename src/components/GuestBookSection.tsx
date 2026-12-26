@@ -60,7 +60,10 @@ export const GuestBookSection: React.FC<GuestBookSectionProps> = ({
       createdAt: formattedDate,
     };
 
-    const next = [newEntry, ...entries];
+    const nonSampleEntries = entries.filter(
+      (item) => !item.id.startsWith('sample-')
+    );
+    const next = [newEntry, ...nonSampleEntries];
     setEntries(next);
     setWriter('');
     setPassword('');

@@ -57,19 +57,28 @@ export const App: React.FC = () => {
   const toastTimer = useRef<number | null>(null);
   const cloudPushTimer = useRef<number | null>(null);
   const latestPhotosRef = useRef<CustomPhotosState>(DEFAULT_PHOTOS_STATE);
+  const hasUserEditedRef = useRef(false);
 
   const loadAllPhotos = useCallback(async () => {
-    const localLoaded = await loadCustomPhotos();
-    latestPhotosRef.current = localLoaded;
-    setPhotos(localLoaded);
+    const cloudPromise = isCloudConfigured()
+      ? fetchCloudPhotos()
+      : Promise.resolve(null);
+    const localPromise = loadCustomPhotos();
 
-    if (isCloudConfigured()) {
-      const cloudLoaded = await fetchCloudPhotos();
-      if (cloudLoaded) {
+    const cloudLoaded = await cloudPromise;
+    if (cloudLoaded) {
+      if (!hasUserEditedRef.current) {
         latestPhotosRef.current = cloudLoaded;
         setPhotos(cloudLoaded);
         saveCustomPhotos(cloudLoaded).catch(() => {});
       }
+      return;
+    }
+
+    const localLoaded = await localPromise;
+    if (!hasUserEditedRef.current) {
+      latestPhotosRef.current = localLoaded;
+      setPhotos(localLoaded);
     }
   }, []);
 
@@ -113,23 +122,34 @@ export const App: React.FC = () => {
     [activeFormat, showToast]
   );
 
-  const handlePhotosChange = useCallback(
-    (next: CustomPhotosState) => {
-      latestPhotosRef.current = next;
-      setPhotos(next);
-      saveCustomPhotos(next).catch(() => {});
+  const handlePhotosChange = useCallback((next: CustomPhotosState) => {
+    hasUserEditedRef.current = true;
+    latestPhotosRef.current = next;
+    setPhotos(next);
+    saveCustomPhotos(next).catch(() => {});
 
-      if (isCloudConfigured()) {
-        if (cloudPushTimer.current !== null) {
-          window.clearTimeout(cloudPushTimer.current);
-        }
-        cloudPushTimer.current = window.setTimeout(() => {
-          pushCloudPhotos(latestPhotosRef.current).catch(() => {});
-        }, 700);
+    if (isCloudConfigured()) {
+      if (cloudPushTimer.current !== null) {
+        window.clearTimeout(cloudPushTimer.current);
       }
-    },
-    []
-  );
+      cloudPushTimer.current = window.setTimeout(() => {
+        const snapshotToSync = latestPhotosRef.current;
+        pushCloudPhotos(snapshotToSync)
+          .then((res) => {
+            if (
+              res.synced &&
+              res.state &&
+              latestPhotosRef.current === snapshotToSync
+            ) {
+              latestPhotosRef.current = res.state;
+              setPhotos(res.state);
+              saveCustomPhotos(res.state).catch(() => {});
+            }
+          })
+          .catch(() => {});
+      }, 600);
+    }
+  }, []);
 
   const handleSyncPhotosNow = useCallback(async () => {
     if (!isCloudConfigured()) {
@@ -138,6 +158,11 @@ export const App: React.FC = () => {
     }
     const res = await pushCloudPhotos(latestPhotosRef.current);
     if (res.synced) {
+      if (res.state) {
+        latestPhotosRef.current = res.state;
+        setPhotos(res.state);
+        saveCustomPhotos(res.state).catch(() => {});
+      }
       showToast('사진·프로필이 클라우드에 동기화되었습니다.');
     } else {
       showToast(res.error || '클라우드 동기화에 실패했습니다.');
@@ -145,6 +170,7 @@ export const App: React.FC = () => {
   }, [showToast]);
 
   const handleResetPhotos = useCallback(async () => {
+    hasUserEditedRef.current = true;
     await clearCustomPhotos();
     latestPhotosRef.current = DEFAULT_PHOTOS_STATE;
     setPhotos(DEFAULT_PHOTOS_STATE);
@@ -337,7 +363,10 @@ export const App: React.FC = () => {
           onClose={() => setAdminOpen(false)}
           onOpenPhotoEditor={openEditorFromAdmin}
           onSyncPhotosNow={handleSyncPhotosNow}
-          onCloudConfigSaved={loadAllPhotos}
+          onCloudConfigSaved={async () => {
+            hasUserEditedRef.current = false;
+            await loadAllPhotos();
+          }}
           onShowToast={showToast}
         />
 

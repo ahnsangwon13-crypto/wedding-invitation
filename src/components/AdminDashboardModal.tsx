@@ -233,9 +233,13 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const handleDeleteRsvp = async (item: RsvpSubmission) => {
     const ok = window.confirm(`${item.name}님의 참석 응답을 삭제할까요?`);
     if (!ok) return;
-    await deleteRsvp(item.id);
+    const res = await deleteRsvp(item.id);
     setRsvps(loadLocalRsvps());
-    onShowToast(`${item.name}님의 응답이 삭제되었습니다.`);
+    if (res.error) {
+      onShowToast(`로컬 삭제 완료 (클라우드 오류: ${res.error})`);
+    } else {
+      onShowToast(`${item.name}님의 응답이 삭제되었습니다.`);
+    }
   };
 
   const handleDownloadCsv = () => {
@@ -872,7 +876,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         id="cloud-sb-key"
                         type="password"
                         className="form-input"
-                        placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                        placeholder="sb_publishable_... 또는 eyJhbGciOiJIUzI1NiIsInR5cCI6..."
                         value={cloudDraft.supabaseAnonKey}
                         onChange={(e) =>
                           setCloudDraft((prev) => ({
@@ -962,25 +966,34 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         자동 연결됩니다.
                       </p>
                       <p>
-                        <strong>2. Supabase 테이블 3개 (anon read/write):</strong>
+                        <strong>2. Supabase 테이블 3개 + 권한(GRANT) + 버킷:</strong>
                       </p>
                       <pre className="admin-guide-code">
-{`create table wedding_rsvps (
+{`create table if not exists public.wedding_rsvps (
   id text primary key,
   side text, attending text,
   name text, phone text,
-  guests int, meal text,
-  message text, created_at text
+  guests integer, meal text,
+  message text, created_at text,
+  inserted_at timestamptz default now()
 );
-create table wedding_guestbook (
+create table if not exists public.wedding_guestbook (
   id text primary key,
   writer text, password text,
-  message text, created_at text
+  message text, created_at text,
+  inserted_at timestamptz default now()
 );
-create table wedding_settings (
+create table if not exists public.wedding_site_state (
   id text primary key,
-  data jsonb, updated_at timestamptz
-);`}
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table
+  public.wedding_rsvps,
+  public.wedding_guestbook,
+  public.wedding_site_state
+to anon, authenticated;`}
                       </pre>
                     </div>
                   )}

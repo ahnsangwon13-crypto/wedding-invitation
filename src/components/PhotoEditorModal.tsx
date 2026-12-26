@@ -18,6 +18,7 @@ import {
   mergeCustomPhotosState,
   PhotoEditorTab,
 } from '../utils/photoStorage';
+import { isSupabaseActive, uploadWeddingPhoto } from '../utils/cloudSync';
 
 interface PhotoEditorModalProps {
   open: boolean;
@@ -89,11 +90,26 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
     setBusy(true);
     try {
       const dataUrl = await compressImageFile(file, 1600, 0.88);
+      let finalSrc = dataUrl;
+      let uploadedToCloud = false;
+      if (isSupabaseActive()) {
+        try {
+          finalSrc = await uploadWeddingPhoto(dataUrl, field);
+          uploadedToCloud = true;
+        } catch {
+          // Graceful offline fallback: keep compressed dataUrl locally
+          finalSrc = dataUrl;
+        }
+      }
       onChange({
         ...photos,
-        [field]: dataUrl,
+        [field]: finalSrc,
       });
-      onShowToast('사진이 반영되었습니다.');
+      onShowToast(
+        uploadedToCloud
+          ? '사진이 클라우드에 업로드되어 모든 기기에 반영됩니다.'
+          : '사진이 반영되었습니다.'
+      );
     } catch {
       onShowToast('이미지 처리 중 오류가 발생했습니다.');
     } finally {
@@ -148,11 +164,22 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
     setBusy(true);
     try {
       const added: GalleryPhotoItem[] = [];
+      let cloudUploadedCount = 0;
+      const useCloud = isSupabaseActive();
       for (const file of Array.from(files)) {
         const dataUrl = await compressImageFile(file, 1400, 0.86);
+        let finalSrc = dataUrl;
+        if (useCloud) {
+          try {
+            finalSrc = await uploadWeddingPhoto(dataUrl, 'gallery');
+            cloudUploadedCount += 1;
+          } catch {
+            finalSrc = dataUrl;
+          }
+        }
         added.push({
           id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          src: dataUrl,
+          src: finalSrc,
           caption: file.name.replace(/\.[^/.]+$/, ''),
         });
       }
@@ -160,7 +187,11 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
         ...photos,
         gallery: [...photos.gallery, ...added],
       });
-      onShowToast(`갤러리 사진 ${added.length}장이 추가되었습니다.`);
+      onShowToast(
+        cloudUploadedCount > 0
+          ? `갤러리 사진 ${added.length}장이 클라우드에 업로드되었습니다.`
+          : `갤러리 사진 ${added.length}장이 추가되었습니다.`
+      );
     } catch {
       onShowToast('갤러리 이미지 추가 중 오류가 발생했습니다.');
     } finally {
@@ -174,13 +205,27 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
     setBusy(true);
     try {
       const dataUrl = await compressImageFile(file, 1400, 0.86);
+      let finalSrc = dataUrl;
+      let uploadedToCloud = false;
+      if (isSupabaseActive()) {
+        try {
+          finalSrc = await uploadWeddingPhoto(dataUrl, 'gallery');
+          uploadedToCloud = true;
+        } catch {
+          finalSrc = dataUrl;
+        }
+      }
       onChange({
         ...photos,
         gallery: photos.gallery.map((item) =>
-          item.id === targetId ? { ...item, src: dataUrl } : item
+          item.id === targetId ? { ...item, src: finalSrc } : item
         ),
       });
-      onShowToast('선택한 갤러리 사진이 교체되었습니다.');
+      onShowToast(
+        uploadedToCloud
+          ? '갤러리 사진이 클라우드에 반영되었습니다.'
+          : '선택한 갤러리 사진이 교체되었습니다.'
+      );
     } catch {
       onShowToast('사진 교체 중 오류가 발생했습니다.');
     } finally {
@@ -632,11 +677,18 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
 
           <div className="editor-footer-tools">
             <p className="editor-tip">
-              업로드한 사진과 수정한 프로필 문구는 브라우저(IndexedDB)에 자동
-              저장됩니다.
-              <br />
-              웹에 정식 배포할 때는 <code>public/photos/</code> 폴더에 최종
-              사진 파일을 넣어두면 모든 하객에게 동일하게 표시됩니다.
+              {isSupabaseActive() ? (
+                <>
+                  업로드한 사진은 <strong>Supabase 클라우드 스토리지</strong>에
+                  자동 저장되며, 변경된 사진과 프로필 문구가 모든 하객의
+                  스마트폰에 실시간으로 반영됩니다.
+                </>
+              ) : (
+                <>
+                  업로드한 사진과 수정한 프로필 문구는 브라우저(IndexedDB)에
+                  자동 저장됩니다.
+                </>
+              )}
             </p>
             <div className="editor-utility-row">
               <button
