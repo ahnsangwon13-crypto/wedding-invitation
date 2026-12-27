@@ -243,28 +243,78 @@
   z-index: 2;
 }
 
-.kc-v8-particle {
+.kc-v8-petal {
   position: absolute;
-  top: -10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
-  animation: kcSnowDrift linear infinite;
+  top: -18px;
+  display: block;
+  opacity: 0;
+  filter: drop-shadow(0 1px 3px rgba(185, 110, 130, 0.28));
+  animation: kcBlossomFall linear infinite;
+  will-change: transform, opacity;
 }
 
-@keyframes kcSnowDrift {
+.kc-v8-petal.is-alt {
+  animation-name: kcBlossomFallAlt;
+}
+
+.kc-v8-petal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes kcBlossomFall {
   0% {
-    transform: translateY(-8px) translateX(0);
+    transform: translate3d(0, -14px, 0) rotate(0deg) rotateY(0deg);
     opacity: 0;
   }
-  15% {
-    opacity: 0.8;
+  12% {
+    opacity: 0.88;
   }
-  85% {
-    opacity: 0.5;
+  35% {
+    transform: translate3d(var(--petal-sway, 20px), 210px, 0) rotate(110deg)
+      rotateY(55deg);
+    opacity: 0.84;
+  }
+  65% {
+    transform: translate3d(calc(var(--petal-sway, 20px) * -0.55), 420px, 0)
+      rotate(235deg) rotateY(15deg);
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.45;
   }
   100% {
-    transform: translateY(620px) translateX(18px);
+    transform: translate3d(calc(var(--petal-sway, 20px) * 0.75), 640px, 0)
+      rotate(360deg) rotateY(70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kcBlossomFallAlt {
+  0% {
+    transform: translate3d(0, -14px, 0) rotate(25deg) rotateX(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.82;
+  }
+  42% {
+    transform: translate3d(calc(var(--petal-sway, -20px) * 0.9), 250px, 0)
+      rotate(-95deg) rotateX(50deg);
+    opacity: 0.78;
+  }
+  72% {
+    transform: translate3d(calc(var(--petal-sway, -20px) * -0.5), 460px, 0)
+      rotate(-215deg) rotateX(10deg);
+    opacity: 0.65;
+  }
+  90% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-sway, -20px) * 0.6), 640px, 0)
+      rotate(-330deg) rotateX(65deg);
     opacity: 0;
   }
 }
@@ -1192,9 +1242,204 @@
   border-radius: 8px;
 }
 
+/* --------------------------------------------------------------------------
+   Opening RSVP Intro Popup (matches reference screenshot closely)
+   -------------------------------------------------------------------------- */
+.rsvp-opening-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(20, 18, 16, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 16px
+    max(20px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  overscroll-behavior: none;
+  animation: rsvpOpeningBackdropIn 0.28s ease both;
+}
+
+@keyframes rsvpOpeningBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rsvp-opening-card {
+  position: relative;
+  width: 100%;
+  max-width: 372px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100svh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 46px 26px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  text-align: center;
+  color: #181818;
+  animation: rsvpOpeningCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.has-modal-vvh .rsvp-opening-card {
+  max-height: min(100%, calc(var(--modal-vvh) - 40px));
+}
+
+@keyframes rsvpOpeningCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rsvp-opening-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #555555;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.rsvp-opening-close:hover {
+  color: #181818;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.rsvp-opening-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: #181818;
+}
+
+.rsvp-opening-icon {
+  margin: 22px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rsvp-opening-message {
+  margin: 22px 0 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #4a4a4a;
+  word-break: keep-all;
+  text-align: center;
+}
+
+.rsvp-opening-divider {
+  border: 0;
+  height: 1px;
+  background: #e5e5e5;
+  margin: 24px 0;
+}
+
+.rsvp-opening-divider-bottom {
+  margin: 24px 0 22px;
+}
+
+.rsvp-opening-info {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.rsvp-opening-info-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: #222222;
+}
+
+.rsvp-opening-info-icon {
+  flex-shrink: 0;
+  color: #222222;
+}
+
+.rsvp-opening-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rsvp-opening-dismiss-btn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #777777;
+  font-size: 13.5px;
+  line-height: 1.4;
+  padding: 12px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: color 0.16s ease;
+}
+
+.rsvp-opening-dismiss-btn:hover {
+  color: #333333;
+}
+
+.rsvp-opening-cta-btn {
+  flex: 1.2;
+  border: 1.2px solid #222222;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #181818;
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.rsvp-opening-cta-btn:hover {
+  background: #181818;
+  color: #ffffff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kc-v8-particle {
     animation: none;
     display: none;
+  }
+
+  .rsvp-opening-backdrop,
+  .rsvp-opening-card {
+    animation: none;
   }
 }

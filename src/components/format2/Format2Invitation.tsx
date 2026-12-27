@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CustomPhotosState, PhotoEditorTab } from '../../utils/photoStorage';
 import { IntroSection } from '../IntroSection';
 import { ProfileSection } from '../ProfileSection';
@@ -7,6 +7,12 @@ import { LocationSection } from '../LocationSection';
 import { GallerySection } from '../GallerySection';
 import { GuestBookSection } from '../GuestBookSection';
 import { RsvpSection } from '../RsvpSection';
+import { RsvpFormModal } from '../RsvpFormModal';
+import {
+  dismissRsvpPopupForToday,
+  isRsvpPopupDismissedToday,
+  OpeningRsvpPopup,
+} from '../OpeningRsvpPopup';
 import { SnapSection } from '../SnapSection';
 import { EndingSection } from '../EndingSection';
 import { KcOpeningOverlay } from './KcOpeningOverlay';
@@ -20,6 +26,7 @@ interface Format2InvitationProps {
   photos: CustomPhotosState;
   photosReady: boolean;
   guestMode: boolean;
+  adminOpen: boolean;
   onToggleGuestMode: () => void;
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
   onOpenAdmin: () => void;
@@ -39,6 +46,7 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
   photos,
   photosReady,
   guestMode,
+  adminOpen,
   onToggleGuestMode,
   onOpenPhotoEditor,
   onOpenAdmin,
@@ -48,6 +56,9 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
     const params = new URLSearchParams(window.location.search);
     return params.get('noOpening') !== '1';
   });
+  const [openingRsvpOpen, setOpeningRsvpOpen] = useState(false);
+  const [rsvpFormOpen, setRsvpFormOpen] = useState(false);
+  const hasTriggeredOpeningPopupRef = useRef(false);
 
   const handleFinishOpening = useCallback(() => {
     setOpeningVisible(false);
@@ -58,11 +69,68 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
     setOpeningVisible(true);
   }, []);
 
+  useEffect(() => {
+    if (openingVisible) return;
+    if (hasTriggeredOpeningPopupRef.current) return;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1' || adminOpen) {
+      return;
+    }
+
+    if (isRsvpPopupDismissedToday()) {
+      hasTriggeredOpeningPopupRef.current = true;
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      hasTriggeredOpeningPopupRef.current = true;
+      setOpeningRsvpOpen(true);
+    }, 140);
+
+    return () => window.clearTimeout(timer);
+  }, [openingVisible, adminOpen]);
+
+  const handleCloseOpeningRsvp = useCallback(() => {
+    setOpeningRsvpOpen(false);
+  }, []);
+
+  const handleDismissOpeningRsvpToday = useCallback(() => {
+    dismissRsvpPopupForToday();
+    setOpeningRsvpOpen(false);
+  }, []);
+
+  const handleProceedToRsvpForm = useCallback(() => {
+    setOpeningRsvpOpen(false);
+    setRsvpFormOpen(true);
+  }, []);
+
+  const handleOpenRsvpForm = useCallback(() => {
+    setRsvpFormOpen(true);
+  }, []);
+
+  const handleCloseRsvpForm = useCallback(() => {
+    setRsvpFormOpen(false);
+  }, []);
+
   return (
     <>
       <KcOpeningOverlay
         visible={openingVisible}
         onFinish={handleFinishOpening}
+      />
+
+      <OpeningRsvpPopup
+        open={openingRsvpOpen}
+        onClose={handleCloseOpeningRsvp}
+        onDismissToday={handleDismissOpeningRsvpToday}
+        onProceedToRsvp={handleProceedToRsvpForm}
+      />
+
+      <RsvpFormModal
+        open={rsvpFormOpen}
+        onClose={handleCloseRsvpForm}
+        onShowToast={onShowToast}
       />
 
       {/* 0. v8 Full-Bleed Editorial Cover */}
@@ -124,7 +192,10 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
       />
 
       {/* 10. RSVP */}
-      <RsvpSection onShowToast={onShowToast} />
+      <RsvpSection
+        onShowToast={onShowToast}
+        onOpenRsvpForm={handleOpenRsvpForm}
+      />
 
       {/* 11. Swipeable Account Cards (신랑 안상원 · 신부 김화영 계좌만) */}
       <KcAccountSection onShowToast={onShowToast} />

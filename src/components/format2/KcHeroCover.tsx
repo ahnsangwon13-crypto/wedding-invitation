@@ -11,13 +11,18 @@ interface KcHeroCoverProps {
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
 }
 
-const SNOW_SPECKS = [
-  { left: '10%', delay: '0s', duration: '12s', size: 4 },
-  { left: '24%', delay: '2.1s', duration: '14s', size: 3 },
-  { left: '41%', delay: '0.9s', duration: '11.5s', size: 5 },
-  { left: '58%', delay: '3.4s', duration: '13s', size: 3.5 },
-  { left: '74%', delay: '1.6s', duration: '12.5s', size: 4.5 },
-  { left: '89%', delay: '2.8s', duration: '15s', size: 3 },
+const BLOSSOM_PETALS = [
+  { left: '6%', delay: '0s', duration: '11.5s', size: 13, sway: '22px', color: '#FFD8E2', alt: false },
+  { left: '16%', delay: '3.2s', duration: '13.5s', size: 10, sway: '-18px', color: '#FFE9EF', alt: true },
+  { left: '27%', delay: '1.1s', duration: '10.8s', size: 14, sway: '26px', color: '#FBC7D5', alt: false },
+  { left: '38%', delay: '4.8s', duration: '14.2s', size: 11, sway: '-24px', color: '#FFF0F4', alt: true },
+  { left: '49%', delay: '2.0s', duration: '12.0s', size: 13, sway: '20px', color: '#FFD5E0', alt: false },
+  { left: '60%', delay: '6.1s', duration: '13.0s', size: 10, sway: '-20px', color: '#FCD0DC', alt: true },
+  { left: '71%', delay: '0.6s', duration: '11.2s', size: 14, sway: '24px', color: '#FFE5EC', alt: false },
+  { left: '81%', delay: '3.9s', duration: '13.8s', size: 11, sway: '-22px', color: '#FBC6D4', alt: true },
+  { left: '91%', delay: '1.8s', duration: '12.6s', size: 12, sway: '-16px', color: '#FFEDF2', alt: false },
+  { left: '21%', delay: '7.4s', duration: '12.4s', size: 12, sway: '18px', color: '#FFD9E3', alt: true },
+  { left: '66%', delay: '8.5s', duration: '11.8s', size: 11, sway: '-25px', color: '#FFE4EB', alt: false },
 ];
 
 export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
@@ -91,20 +96,30 @@ export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
           />
         </div>
 
-        {/* Delicate floating snow particles */}
+        {/* Delicate fluttering cherry-blossom petals for a May spring wedding */}
         <div className="kc-v8-particles" aria-hidden="true">
-          {SNOW_SPECKS.map((spec, idx) => (
+          {BLOSSOM_PETALS.map((petal, idx) => (
             <span
               key={idx}
-              className="kc-v8-particle"
-              style={{
-                left: spec.left,
-                width: spec.size,
-                height: spec.size,
-                animationDelay: spec.delay,
-                animationDuration: spec.duration,
-              }}
-            />
+              className={`kc-v8-petal ${petal.alt ? 'is-alt' : ''}`}
+              style={
+                {
+                  left: petal.left,
+                  width: petal.size,
+                  height: petal.size,
+                  animationDelay: petal.delay,
+                  animationDuration: petal.duration,
+                  '--petal-sway': petal.sway,
+                } as React.CSSProperties
+              }
+            >
+              <svg viewBox="0 0 24 24" className="kc-v8-petal-svg">
+                <path
+                  d="M12 22 C8 19 4 14.5 4.5 9.5 C5 5.2 8.2 2.5 10.6 3.5 C11.3 3.8 11.8 4.8 12 5.7 C12.2 4.8 12.7 3.8 13.4 3.5 C15.8 2.5 19 5.2 19.5 9.5 C20 14.5 16 19 12 22 Z"
+                  fill={petal.color}
+                />
+              </svg>
+            </span>
           ))}
         </div>
 

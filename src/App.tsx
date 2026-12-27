@@ -205,6 +205,7 @@ export const App: React.FC = () => {
           photos={photos}
           photosReady={photosReady}
           guestMode={guestMode}
+          adminOpen={adminOpen}
           onToggleGuestMode={() => {
             setGuestMode(true);
             showToast('하객에게 보이는 화면으로 전환되었습니다.');
