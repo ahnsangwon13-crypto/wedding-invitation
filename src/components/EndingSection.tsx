@@ -196,7 +196,7 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
 
       <footer className="card-footer">
         <p className="footer-brand" onClick={handleFooterTap}>
-          SANGWON &amp; HWAYOUNG · 2027. 05. 09
+          SANGWON &amp; HWAYEONG · 2027. 05. 09
         </p>
         {!guestMode && (
           <p className="footer-admin-hint">

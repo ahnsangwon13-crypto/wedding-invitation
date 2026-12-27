@@ -81,7 +81,7 @@ export const WEDDING_DATA = {
       familyName: '김',
       givenName: '화영',
       fullName: '김화영',
-      englishName: 'HWAYOUNG',
+      englishName: 'HWAYEONG',
       order: '딸',
       father: {
         name: '김종욱',

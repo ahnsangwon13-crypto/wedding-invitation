@@ -66,7 +66,7 @@ export const KcMiddleBanner: React.FC<KcMiddleBannerProps> = ({
           <span className="kc-divider-slash" aria-hidden="true">
             /
           </span>
-          <span>Kim Hwayoung</span>
+          <span>Kim Hwayeong</span>
         </p>
       </div>
     </FadeInSection>
