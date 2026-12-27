@@ -482,6 +482,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               </button>
             </div>
 
+            <div className="admin-scroll-body">
             {tab === 'rsvp' && (
               <div className="admin-panel">
                 <div
@@ -1022,6 +1023,7 @@ to anon, authenticated;`}
                 </div>
               </div>
             )}
+            </div>
           </>
         )}
       </div>

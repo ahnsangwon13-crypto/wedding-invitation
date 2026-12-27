@@ -73,10 +73,17 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
   const galleryReplaceRef = useRef<HTMLInputElement>(null);
   const replaceTargetIdRef = useRef<string | null>(null);
   const importJsonRef = useRef<HTMLInputElement>(null);
+  const editorBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTab(initialTab);
   }, [initialTab, open]);
+
+  useEffect(() => {
+    if (open && editorBodyRef.current) {
+      editorBodyRef.current.scrollTop = 0;
+    }
+  }, [tab, open]);
 
   useEffect(() => {
     if (open) {
@@ -457,7 +464,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
           </button>
         </div>
 
-        <div className="editor-body">
+        <div className="editor-body" ref={editorBodyRef}>
           {tab === 'cover' && (
             <div className="editor-panel">
               <div className="editor-cover-preview">
@@ -830,7 +837,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                     <textarea
                       id={`iv-a-${item.id}`}
                       className="form-textarea"
-                      rows={5}
+                      rows={3}
                       value={item.answer.join('\n')}
                       onChange={(e) =>
                         handleInterviewItemChange(

@@ -91,6 +91,7 @@ export const IntroSection: React.FC = () => {
               </button>
             </div>
 
+            <div className="contact-scroll-body">
             <div className="contact-group">
               <p className="contact-group-label groom">신랑 측</p>
               {contacts.groomSide.map((person) => (
@@ -145,6 +146,7 @@ export const IntroSection: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           </div>
         </div>
