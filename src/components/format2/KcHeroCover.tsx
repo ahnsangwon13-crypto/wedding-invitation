@@ -6,6 +6,7 @@ import { PhotoEditorTab } from '../../utils/photoStorage';
 interface KcHeroCoverProps {
   coverPhoto: string;
   coverPositionY: number;
+  photosReady?: boolean;
   guestMode: boolean;
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
 }
@@ -22,6 +23,7 @@ const SNOW_SPECKS = [
 export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
   coverPhoto,
   coverPositionY,
+  photosReady = true,
   guestMode,
   onOpenPhotoEditor,
 }) => {
@@ -36,6 +38,13 @@ export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
 
     const updateParallax = () => {
       rafId = 0;
+      if (window.scrollY <= 1) {
+        stageEl.style.setProperty('--kc-photo-y', '0px');
+        stageEl.style.setProperty('--kc-text-y', '0px');
+        stageEl.style.setProperty('--kc-text-opacity', '1');
+        return;
+      }
+
       const rect = stageEl.getBoundingClientRect();
       const stageHeight = rect.height || 600;
       // How far the hero has scrolled past the top of the viewport (0 .. stageHeight)
@@ -61,11 +70,9 @@ export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
 
     updateParallax();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -79,7 +86,7 @@ export const KcHeroCover: React.FC<KcHeroCoverProps> = ({
           <img
             src={coverPhoto}
             alt="신랑 안상원, 신부 김화영 웨딩 표지 사진"
-            className="kc-v8-photo"
+            className={`kc-v8-photo ${photosReady ? '' : 'is-loading'}`}
             style={{ objectPosition: `50% ${coverPositionY}%` }}
           />
         </div>

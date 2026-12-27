@@ -43,6 +43,9 @@ export const App: React.FC = () => {
   const [activeFormat, setActiveFormat] =
     useState<InvitationFormat>(getInitialFormat);
   const [photos, setPhotos] = useState<CustomPhotosState>(DEFAULT_PHOTOS_STATE);
+  const [photosReady, setPhotosReady] = useState<boolean>(
+    () => !isCloudConfigured()
+  );
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorTab, setEditorTab] = useState<PhotoEditorTab>('cover');
   const [adminOpen, setAdminOpen] = useState<boolean>(() => {
@@ -60,26 +63,38 @@ export const App: React.FC = () => {
   const hasUserEditedRef = useRef(false);
 
   const loadAllPhotos = useCallback(async () => {
-    const cloudPromise = isCloudConfigured()
-      ? fetchCloudPhotos()
-      : Promise.resolve(null);
-    const localPromise = loadCustomPhotos();
+    const revealTimer = window.setTimeout(() => {
+      setPhotosReady(true);
+    }, 700);
 
-    const cloudLoaded = await cloudPromise;
-    if (cloudLoaded) {
-      if (!hasUserEditedRef.current) {
-        latestPhotosRef.current = cloudLoaded;
-        setPhotos(cloudLoaded);
-        saveCustomPhotos(cloudLoaded).catch(() => {});
-      }
-      return;
-    }
-
-    const localLoaded = await localPromise;
+    const localLoaded = await loadCustomPhotos();
     if (!hasUserEditedRef.current) {
-      latestPhotosRef.current = localLoaded;
-      setPhotos(localLoaded);
+      const hasCustomLocal =
+        localLoaded.cover !== DEFAULT_PHOTOS_STATE.cover ||
+        localLoaded.coverPositionY !== DEFAULT_PHOTOS_STATE.coverPositionY;
+      if (hasCustomLocal) {
+        latestPhotosRef.current = localLoaded;
+        setPhotos(localLoaded);
+        setPhotosReady(true);
+      }
     }
+
+    if (isCloudConfigured()) {
+      const cloudLoaded = await fetchCloudPhotos();
+      if (cloudLoaded && !hasUserEditedRef.current) {
+        if (
+          JSON.stringify(cloudLoaded) !==
+          JSON.stringify(latestPhotosRef.current)
+        ) {
+          latestPhotosRef.current = cloudLoaded;
+          setPhotos(cloudLoaded);
+          saveCustomPhotos(cloudLoaded).catch(() => {});
+        }
+      }
+    }
+
+    window.clearTimeout(revealTimer);
+    setPhotosReady(true);
   }, []);
 
   useEffect(() => {
@@ -266,6 +281,7 @@ export const App: React.FC = () => {
           <Format2Invitation
             key="format-2"
             photos={photos}
+            photosReady={photosReady}
             guestMode={guestMode}
             onToggleGuestMode={() => {
               setGuestMode(true);

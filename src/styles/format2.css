@@ -93,7 +93,11 @@
    -------------------------------------------------------------------------- */
 .kc-opening-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100svh;
   z-index: 110;
   display: flex;
   align-items: center;
@@ -119,17 +123,15 @@
 
 .kc-opening-inner {
   text-align: center;
-  animation: kcOpeningRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kcOpeningFade 0.65s ease both;
 }
 
-@keyframes kcOpeningRise {
+@keyframes kcOpeningFade {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -144,6 +146,7 @@
 
 .kc-opening-script {
   margin: 0;
+  min-height: 54px;
   font-family: var(--font-script);
   font-size: 46px;
   line-height: 1.15;
@@ -224,6 +227,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.kc-v8-photo.is-loading {
+  opacity: 0;
 }
 
 .kc-v8-particles {
@@ -317,6 +326,10 @@
 .kc-v8-txt-top {
   text-align: center;
   padding: 0 4px 18px;
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .kc-v8-script {

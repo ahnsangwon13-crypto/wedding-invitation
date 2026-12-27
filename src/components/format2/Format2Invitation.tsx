@@ -18,6 +18,7 @@ import { KcAccountSection } from './KcAccountSection';
 
 interface Format2InvitationProps {
   photos: CustomPhotosState;
+  photosReady: boolean;
   guestMode: boolean;
   onToggleGuestMode: () => void;
   onOpenPhotoEditor: (tab?: PhotoEditorTab) => void;
@@ -36,6 +37,7 @@ interface Format2InvitationProps {
  */
 export const Format2Invitation: React.FC<Format2InvitationProps> = ({
   photos,
+  photosReady,
   guestMode,
   onToggleGuestMode,
   onOpenPhotoEditor,
@@ -67,6 +69,7 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
       <KcHeroCover
         coverPhoto={photos.cover}
         coverPositionY={photos.coverPositionY}
+        photosReady={photosReady}
         guestMode={guestMode}
         onOpenPhotoEditor={onOpenPhotoEditor}
       />
