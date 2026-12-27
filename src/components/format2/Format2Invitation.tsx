@@ -136,11 +136,10 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
         variant="kc"
       />
 
-      {/* 13. Light-fade Ending Photo & Format 2 Share */}
+      {/* 13. Light-fade Ending Photo & Share */}
       <EndingSection
         endingPhoto={photos.ending}
         guestMode={guestMode}
-        activeFormat={2}
         variant="kc"
         onReplayOpening={handleReplayOpening}
         onToggleGuestMode={onToggleGuestMode}

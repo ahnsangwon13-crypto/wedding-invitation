@@ -1,18 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EyeOff, ImagePlus } from 'lucide-react';
 import { BgmToggle } from './components/BgmToggle';
-import { HeroCover } from './components/HeroCover';
-import { IntroSection } from './components/IntroSection';
-import { MiddleBanner } from './components/MiddleBanner';
-import { ProfileSection } from './components/ProfileSection';
-import { CalendarSection } from './components/CalendarSection';
-import { RsvpSection } from './components/RsvpSection';
-import { LocationSection } from './components/LocationSection';
-import { GallerySection } from './components/GallerySection';
-import { GuestBookSection } from './components/GuestBookSection';
-import { AccountSection } from './components/AccountSection';
-import { SnapSection } from './components/SnapSection';
-import { EndingSection } from './components/EndingSection';
 import { PhotoEditorModal } from './components/PhotoEditorModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { Format2Invitation } from './components/format2/Format2Invitation';
@@ -30,18 +18,7 @@ import {
   pushCloudPhotos,
 } from './utils/cloudSync';
 
-export type InvitationFormat = 1 | 2;
-
-function getInitialFormat(): InvitationFormat {
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get('format');
-  if (raw === '1') return 1;
-  return 2; // Default to Format 2 (kcVXiy7cf1)
-}
-
 export const App: React.FC = () => {
-  const [activeFormat, setActiveFormat] =
-    useState<InvitationFormat>(getInitialFormat);
   const [photos, setPhotos] = useState<CustomPhotosState>(DEFAULT_PHOTOS_STATE);
   const [photosReady, setPhotosReady] = useState<boolean>(
     () => !isCloudConfigured()
@@ -115,27 +92,6 @@ export const App: React.FC = () => {
       setToast(null);
     }, 2600);
   }, []);
-
-  const handleSelectFormat = useCallback(
-    (next: InvitationFormat) => {
-      if (next === activeFormat) return;
-      setActiveFormat(next);
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('format', String(next));
-        window.history.replaceState({}, '', url.toString());
-      } catch {
-        // ignore history API errors
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(
-        next === 2
-          ? '포맷 2 (화이트 · 모노크롬 에디토리얼)로 전환되었습니다.'
-          : '포맷 1 (웜 브라운 클래식)로 전환되었습니다.'
-      );
-    },
-    [activeFormat, showToast]
-  );
 
   const handlePhotosChange = useCallback((next: CustomPhotosState) => {
     hasUserEditedRef.current = true;
@@ -215,11 +171,9 @@ export const App: React.FC = () => {
   const isUrlForcedGuest =
     new URLSearchParams(window.location.search).get('guest') === '1';
 
-  const isFormat2 = activeFormat === 2;
-
   return (
-    <div className={`page-backdrop ${isFormat2 ? 'is-format-2' : ''}`}>
-      <main className={`mcard-shell ${isFormat2 ? 'is-format-2' : ''}`}>
+    <div className="page-backdrop is-format-2">
+      <main className="mcard-shell is-format-2">
         {/* Top Floating Controls */}
         <div className="floating-top-bar">
           {!guestMode ? (
@@ -244,122 +198,21 @@ export const App: React.FC = () => {
             <span />
           )}
 
-          {/* Clean Format Switcher (hidden in guest mode / ?guest=1) */}
-          {!guestMode && !isUrlForcedGuest && (
-            <div
-              className="format-switcher"
-              role="group"
-              aria-label="청첩장 포맷 선택"
-            >
-              <button
-                type="button"
-                className={`format-switcher-btn ${
-                  activeFormat === 1 ? 'is-active' : ''
-                }`}
-                onClick={() => handleSelectFormat(1)}
-                aria-pressed={activeFormat === 1}
-              >
-                포맷 1
-              </button>
-              <button
-                type="button"
-                className={`format-switcher-btn ${
-                  activeFormat === 2 ? 'is-active' : ''
-                }`}
-                onClick={() => handleSelectFormat(2)}
-                aria-pressed={activeFormat === 2}
-              >
-                포맷 2
-              </button>
-            </div>
-          )}
-
           <BgmToggle />
         </div>
 
-        {isFormat2 ? (
-          <Format2Invitation
-            key="format-2"
-            photos={photos}
-            photosReady={photosReady}
-            guestMode={guestMode}
-            onToggleGuestMode={() => {
-              setGuestMode(true);
-              showToast('하객에게 보이는 화면으로 전환되었습니다.');
-            }}
-            onOpenPhotoEditor={openEditor}
-            onOpenAdmin={openAdmin}
-            onShowToast={showToast}
-          />
-        ) : (
-          <React.Fragment key="format-1">
-            {/* 0. Cover */}
-            <HeroCover
-              coverPhoto={photos.cover}
-              coverPositionY={photos.coverPositionY}
-              guestMode={guestMode}
-              onOpenPhotoEditor={openEditor}
-            />
-
-            {/* 1. Intro & Parents & Contact */}
-            <IntroSection />
-
-            {/* 2. Middle Emotional Banner (wave) */}
-            <MiddleBanner photo={photos.middle} />
-
-            {/* 3. Groom & Bride Profile */}
-            <ProfileSection
-              groomPhoto={photos.groomProfile}
-              bridePhoto={photos.brideProfile}
-              groomText={photos.groomText}
-              brideText={photos.brideText}
-              guestMode={guestMode}
-              onOpenProfileEditor={() => openEditor('profile')}
-            />
-
-            {/* 4. Calendar & D-Day */}
-            <CalendarSection />
-
-            {/* 5. RSVP */}
-            <RsvpSection onShowToast={showToast} />
-
-            {/* 6. Location & Transportation (분당 더 바실리움) */}
-            <LocationSection onShowToast={showToast} />
-
-            {/* 7. Wedding Gallery */}
-            <GallerySection
-              photos={photos.gallery}
-              guestMode={guestMode}
-              onOpenPhotoEditor={openEditor}
-            />
-
-            {/* 8. GuestBook */}
-            <GuestBookSection onShowToast={showToast} />
-
-            {/* 9. Account (신랑 & 신부 계좌만) */}
-            <AccountSection onShowToast={showToast} />
-
-            {/* 10. Wedding Snap */}
-            <SnapSection
-              previewPhotos={photos.gallery}
-              onShowToast={showToast}
-            />
-
-            {/* 11. Ending Photo & Share */}
-            <EndingSection
-              endingPhoto={photos.ending}
-              guestMode={guestMode}
-              activeFormat={1}
-              onToggleGuestMode={() => {
-                setGuestMode(true);
-                showToast('하객에게 보이는 화면으로 전환되었습니다.');
-              }}
-              onOpenPhotoEditor={openEditor}
-              onOpenAdmin={openAdmin}
-              onShowToast={showToast}
-            />
-          </React.Fragment>
-        )}
+        <Format2Invitation
+          photos={photos}
+          photosReady={photosReady}
+          guestMode={guestMode}
+          onToggleGuestMode={() => {
+            setGuestMode(true);
+            showToast('하객에게 보이는 화면으로 전환되었습니다.');
+          }}
+          onOpenPhotoEditor={openEditor}
+          onOpenAdmin={openAdmin}
+          onShowToast={showToast}
+        />
 
         {/* Shared Photo Studio Modal */}
         <PhotoEditorModal

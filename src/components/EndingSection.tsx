@@ -15,7 +15,6 @@ import { FadeInSection } from './FadeInSection';
 interface EndingSectionProps {
   endingPhoto: string;
   guestMode: boolean;
-  activeFormat?: 1 | 2;
   variant?: 'default' | 'kc';
   onReplayOpening?: () => void;
   onToggleGuestMode: () => void;
@@ -27,8 +26,7 @@ interface EndingSectionProps {
 export const EndingSection: React.FC<EndingSectionProps> = ({
   endingPhoto,
   guestMode,
-  activeFormat = 1,
-  variant = 'default',
+  variant = 'kc',
   onReplayOpening,
   onToggleGuestMode,
   onOpenPhotoEditor,
@@ -65,13 +63,13 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
   };
 
   const getShareUrl = () =>
-    `${window.location.origin}${window.location.pathname}?format=${activeFormat}&guest=1`;
+    `${window.location.origin}${window.location.pathname}?guest=1`;
 
   const copyLink = async () => {
     const shareUrl = getShareUrl();
     try {
       await navigator.clipboard.writeText(shareUrl);
-      onShowToast(`포맷 ${activeFormat} 청첩장 링크가 복사되었습니다.`);
+      onShowToast('청첩장 링크가 복사되었습니다.');
     } catch {
       onShowToast('링크를 복사할 수 없습니다. 주소창에서 복사해 주세요.');
     }
