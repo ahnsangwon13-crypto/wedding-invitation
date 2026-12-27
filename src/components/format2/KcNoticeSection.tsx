@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Camera, Car } from 'lucide-react';
+import { Car } from 'lucide-react';
 import { WEDDING_DATA } from '../../data/weddingData';
 import { FadeInSection } from '../FadeInSection';
 
@@ -17,21 +17,23 @@ export const KcNoticeSection: React.FC = () => {
         <h2 className="section-title">{notices.title}</h2>
       </div>
 
-      <div className="kc-notice-tabs" role="tablist">
-        {notices.items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={item.id === activeId}
-            className={`kc-notice-tab ${item.id === activeId ? 'is-active' : ''}`}
-            onClick={() => setActiveId(item.id)}
-          >
-            {item.id === 'photobooth' ? <Camera size={13} /> : <Car size={13} />}
-            <span>{item.tabLabel}</span>
-          </button>
-        ))}
-      </div>
+      {notices.items.length > 1 && (
+        <div className="kc-notice-tabs" role="tablist">
+          {notices.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={item.id === activeId}
+              className={`kc-notice-tab ${item.id === activeId ? 'is-active' : ''}`}
+              onClick={() => setActiveId(item.id)}
+            >
+              <Car size={13} />
+              <span>{item.tabLabel}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="kc-notice-card" role="tabpanel">
         <h3 className="kc-notice-card-title">{activeItem.title}</h3>

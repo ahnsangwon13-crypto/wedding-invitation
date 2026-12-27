@@ -316,16 +316,6 @@ export const WEDDING_DATA = {
     title: '예식 안내사항',
     items: [
       {
-        id: 'photobooth',
-        tabLabel: '포토부스 안내',
-        title: '포토부스 이용 안내',
-        lines: [
-          '예식 당일 로비에 포토부스가 마련될 예정입니다.',
-          '귀한 발걸음해 주신 분들의 환한 미소와 따뜻한 축하의 마음을 사진으로 남겨주시면, 오래도록 소중히 간직하겠습니다.',
-        ],
-        highlight: '촬영하신 사진은 1장씩 간직하시고, 방명록 앨범에도 남겨주세요.',
-      },
-      {
         id: 'parking',
         tabLabel: '주차 · 셔틀 안내',
         title: '주차 및 셔틀버스 안내',
