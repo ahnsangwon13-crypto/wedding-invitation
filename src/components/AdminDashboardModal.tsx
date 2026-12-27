@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
   Camera,
   CheckCircle2,
   Cloud,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { RsvpSubmission } from '../data/weddingData';
 import { CustomPhotosState, PhotoEditorTab } from '../utils/photoStorage';
+import { ModalPortal } from './ModalPortal';
 import {
   CloudProvider,
   CloudSyncConfig,
@@ -329,6 +331,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const cloudLabel = getActiveCloudLabel();
 
   return (
+    <ModalPortal>
     <div
       className="modal-backdrop"
       role="dialog"
@@ -750,6 +753,25 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   <button
                     type="button"
                     className="admin-media-card"
+                    onClick={() => onOpenPhotoEditor('interview')}
+                  >
+                    <div className="admin-media-thumb is-profile-preview">
+                      <span className="admin-media-monogram">
+                        Q&amp;A ({photos.interview.list.length})
+                      </span>
+                    </div>
+                    <div className="admin-media-meta">
+                      <span className="admin-media-icon">
+                        <BookOpen size={13} />
+                      </span>
+                      <strong>우리 두 사람의 이야기</strong>
+                      <small>인터뷰 질문 · 답변 수정 및 추가</small>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="admin-media-card"
                     onClick={() => onOpenPhotoEditor('divider')}
                   >
                     <div className="admin-media-thumb">
@@ -1004,5 +1026,6 @@ to anon, authenticated;`}
         )}
       </div>
     </div>
+    </ModalPortal>
   );
 };

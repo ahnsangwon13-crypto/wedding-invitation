@@ -1790,20 +1790,89 @@ img {
 
 .editor-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
   margin-bottom: 16px;
 }
 
 .editor-tab {
-  padding: 8px 4px;
+  padding: 8px 2px;
   border-radius: 10px;
   border: 1px solid var(--border-soft);
   background: #fff;
   color: var(--ink-secondary);
-  font-size: 11.5px;
+  font-size: 11px;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.interview-editor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.interview-editor-card {
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interview-editor-card-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.interview-editor-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.interview-editor-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-brown-deep);
+}
+
+.interview-editor-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.interview-editor-actions button {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-soft);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.interview-editor-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.interview-editor-actions button.danger {
+  color: var(--accent-sun);
+}
+
+.interview-editor-bottom-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .editor-tab.is-active {

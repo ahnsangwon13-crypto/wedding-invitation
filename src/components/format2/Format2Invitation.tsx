@@ -76,8 +76,11 @@ export const Format2Invitation: React.FC<Format2InvitationProps> = ({
 
       {/* 2. Couple Interview (우리 두 사람의 이야기) */}
       <KcInterviewSection
+        interview={photos.interview}
         galleryPhotos={photos.gallery}
         fallbackPhoto={photos.middle}
+        guestMode={guestMode}
+        onOpenInterviewEditor={() => onOpenPhotoEditor('interview')}
       />
 
       {/* 3. Groom & Bride Horizontal Profile */}

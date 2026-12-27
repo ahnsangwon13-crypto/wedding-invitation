@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Download,
   ImagePlus,
+  Plus,
   RotateCcw,
   Trash2,
   Upload,
@@ -13,12 +16,14 @@ import {
   compressImageFile,
   CustomPhotosState,
   DEFAULT_PHOTOS_STATE,
+  EditableInterviewItem,
   EditableProfileText,
   GalleryPhotoItem,
   mergeCustomPhotosState,
   PhotoEditorTab,
 } from '../utils/photoStorage';
 import { isSupabaseActive, uploadWeddingPhoto } from '../utils/cloudSync';
+import { ModalPortal } from './ModalPortal';
 
 interface PhotoEditorModalProps {
   open: boolean;
@@ -289,7 +294,105 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
     setBrideTagsDraft(serializeTags(DEFAULT_PHOTOS_STATE.brideText.tags));
   };
 
+  const handleInterviewMetaChange = (
+    field: 'title' | 'description',
+    value: string
+  ) => {
+    onChange({
+      ...photos,
+      interview: {
+        ...photos.interview,
+        [field]: value,
+      },
+    });
+  };
+
+  const handleInterviewItemChange = (
+    id: string,
+    field: 'question' | 'answer',
+    value: string
+  ) => {
+    onChange({
+      ...photos,
+      interview: {
+        ...photos.interview,
+        list: photos.interview.list.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                [field]: field === 'answer' ? value.split('\n') : value,
+              }
+            : item
+        ),
+      },
+    });
+  };
+
+  const handleAddInterviewItem = () => {
+    const nextNum = photos.interview.list.length + 1;
+    const newItem: EditableInterviewItem = {
+      id: `q-${Date.now()}`,
+      question: `Q${nextNum}. 새로운 질문을 입력해 주세요`,
+      answer: ['답변 내용을 입력해 주세요.'],
+    };
+    onChange({
+      ...photos,
+      interview: {
+        ...photos.interview,
+        list: [...photos.interview.list, newItem],
+      },
+    });
+    onShowToast(`질문 Q${nextNum}이 추가되었습니다.`);
+  };
+
+  const handleMoveInterviewItem = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= photos.interview.list.length) return;
+    const next = [...photos.interview.list];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    onChange({
+      ...photos,
+      interview: {
+        ...photos.interview,
+        list: next,
+      },
+    });
+  };
+
+  const handleRemoveInterviewItem = (id: string) => {
+    if (photos.interview.list.length <= 1) {
+      onShowToast('최소 1개의 인터뷰 질문은 남겨두어야 합니다.');
+      return;
+    }
+    onChange({
+      ...photos,
+      interview: {
+        ...photos.interview,
+        list: photos.interview.list.filter((item) => item.id !== id),
+      },
+    });
+    onShowToast('인터뷰 질문이 삭제되었습니다.');
+  };
+
+  const handleResetInterview = () => {
+    onChange({
+      ...photos,
+      interview: {
+        title: DEFAULT_PHOTOS_STATE.interview.title,
+        description: DEFAULT_PHOTOS_STATE.interview.description,
+        list: DEFAULT_PHOTOS_STATE.interview.list.map((item) => ({
+          id: item.id,
+          question: item.question,
+          answer: [...item.answer],
+        })),
+      },
+    });
+    onShowToast('인터뷰 내용이 기본값으로 복원되었습니다.');
+  };
+
   return (
+    <ModalPortal>
     <div
       className="modal-backdrop"
       role="dialog"
@@ -303,8 +406,8 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
       >
         <div className="modal-header">
           <div>
-            <span className="modal-eng">PHOTO &amp; PROFILE STUDIO</span>
-            <h3 className="modal-title">사진 · 프로필 관리</h3>
+            <span className="modal-eng">PHOTO &amp; CONTENT STUDIO</span>
+            <h3 className="modal-title">사진 · 프로필 · 인터뷰 관리</h3>
           </div>
           <button
             type="button"
@@ -329,7 +432,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
             className={`editor-tab ${tab === 'gallery' ? 'is-active' : ''}`}
             onClick={() => setTab('gallery')}
           >
-            갤러리 ({photos.gallery.length})
+            갤러리
           </button>
           <button
             type="button"
@@ -340,10 +443,17 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
           </button>
           <button
             type="button"
+            className={`editor-tab ${tab === 'interview' ? 'is-active' : ''}`}
+            onClick={() => setTab('interview')}
+          >
+            인터뷰
+          </button>
+          <button
+            type="button"
             className={`editor-tab ${tab === 'divider' ? 'is-active' : ''}`}
             onClick={() => setTab('divider')}
           >
-            중간·엔딩
+            배너
           </button>
         </div>
 
@@ -621,6 +731,140 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
             </div>
           )}
 
+          {tab === 'interview' && (
+            <div className="editor-panel interview-editor-stack">
+              <div className="interview-editor-card">
+                <p className="interview-editor-card-title">섹션 제목 · 소개</p>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="iv-title">
+                    제목
+                  </label>
+                  <input
+                    id="iv-title"
+                    type="text"
+                    className="form-input"
+                    value={photos.interview.title}
+                    onChange={(e) =>
+                      handleInterviewMetaChange('title', e.target.value)
+                    }
+                    placeholder="우리 두 사람의 이야기"
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="iv-desc">
+                    상단 소개 문구 (줄바꿈 가능)
+                  </label>
+                  <textarea
+                    id="iv-desc"
+                    className="form-textarea"
+                    rows={2}
+                    value={photos.interview.description}
+                    onChange={(e) =>
+                      handleInterviewMetaChange('description', e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+
+              {photos.interview.list.map((item, idx) => (
+                <div key={item.id} className="interview-editor-card">
+                  <div className="interview-editor-card-head">
+                    <span className="interview-editor-num">질문 {idx + 1}</span>
+                    <div className="interview-editor-actions">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveInterviewItem(idx, -1)}
+                        disabled={idx === 0}
+                        title="위로 이동"
+                      >
+                        <ArrowUp size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveInterviewItem(idx, 1)}
+                        disabled={idx === photos.interview.list.length - 1}
+                        title="아래로 이동"
+                      >
+                        <ArrowDown size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        onClick={() => handleRemoveInterviewItem(item.id)}
+                        title="질문 삭제"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="form-field">
+                    <label
+                      className="form-label"
+                      htmlFor={`iv-q-${item.id}`}
+                    >
+                      질문
+                    </label>
+                    <input
+                      id={`iv-q-${item.id}`}
+                      type="text"
+                      className="form-input"
+                      value={item.question}
+                      onChange={(e) =>
+                        handleInterviewItemChange(
+                          item.id,
+                          'question',
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label
+                      className="form-label"
+                      htmlFor={`iv-a-${item.id}`}
+                    >
+                      답변 (빈 줄을 넣으면 문단이 나뉩니다)
+                    </label>
+                    <textarea
+                      id={`iv-a-${item.id}`}
+                      className="form-textarea"
+                      rows={5}
+                      value={item.answer.join('\n')}
+                      onChange={(e) =>
+                        handleInterviewItemChange(
+                          item.id,
+                          'answer',
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+
+              <div className="interview-editor-bottom-actions">
+                <button
+                  type="button"
+                  className="primary-pill-btn full-width"
+                  onClick={handleAddInterviewItem}
+                >
+                  <Plus size={15} />
+                  <span>새 질문 추가하기</span>
+                </button>
+                <button
+                  type="button"
+                  className="mini-chip-btn"
+                  onClick={handleResetInterview}
+                >
+                  <RotateCcw size={12} />
+                  <span>인터뷰만 기본값 복원</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {tab === 'divider' && (
             <div className="editor-panel extra-grid">
               {[
@@ -730,5 +974,6 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

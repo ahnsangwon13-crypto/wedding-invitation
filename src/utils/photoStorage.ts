@@ -1,6 +1,11 @@
 import { WEDDING_DATA } from '../data/weddingData';
 
-export type PhotoEditorTab = 'cover' | 'gallery' | 'profile' | 'divider';
+export type PhotoEditorTab =
+  | 'cover'
+  | 'gallery'
+  | 'profile'
+  | 'interview'
+  | 'divider';
 
 export interface GalleryPhotoItem {
   id: string;
@@ -14,6 +19,18 @@ export interface EditableProfileText {
   tagline: string;
 }
 
+export interface EditableInterviewItem {
+  id: string;
+  question: string;
+  answer: string[];
+}
+
+export interface EditableInterviewData {
+  title: string;
+  description: string;
+  list: EditableInterviewItem[];
+}
+
 export interface CustomPhotosState {
   cover: string;
   coverPositionY: number; // 0 to 100
@@ -23,6 +40,7 @@ export interface CustomPhotosState {
   brideProfile: string;
   groomText: EditableProfileText;
   brideText: EditableProfileText;
+  interview: EditableInterviewData;
   gallery: GalleryPhotoItem[];
 }
 
@@ -42,6 +60,15 @@ export const DEFAULT_PHOTOS_STATE: CustomPhotosState = {
     birth: `${WEDDING_DATA.couple.bride.birth}생`,
     tags: [WEDDING_DATA.couple.bride.mbti, WEDDING_DATA.couple.bride.job],
     tagline: WEDDING_DATA.couple.bride.tagline,
+  },
+  interview: {
+    title: WEDDING_DATA.interview.title,
+    description: WEDDING_DATA.interview.description,
+    list: WEDDING_DATA.interview.list.map((item) => ({
+      id: item.id,
+      question: item.question,
+      answer: [...item.answer],
+    })),
   },
   gallery: WEDDING_DATA.defaultPhotos.gallery,
 };
@@ -70,6 +97,58 @@ function mergeProfileText(
   };
 }
 
+function mergeInterviewData(
+  fallback: EditableInterviewData,
+  incoming?: Partial<EditableInterviewData> | null
+): EditableInterviewData {
+  if (!incoming || typeof incoming !== 'object') {
+    return {
+      title: fallback.title,
+      description: fallback.description,
+      list: fallback.list.map((item) => ({
+        id: item.id,
+        question: item.question,
+        answer: [...item.answer],
+      })),
+    };
+  }
+  const normalizedList = Array.isArray(incoming.list)
+    ? incoming.list
+        .filter(
+          (item): item is EditableInterviewItem =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof item.id === 'string' &&
+            typeof item.question === 'string'
+        )
+        .map((item) => ({
+          id: item.id,
+          question: item.question,
+          answer: Array.isArray(item.answer)
+            ? item.answer.map((line) => String(line))
+            : typeof item.answer === 'string'
+              ? String(item.answer).split('\n')
+              : [],
+        }))
+    : [];
+
+  return {
+    title: typeof incoming.title === 'string' ? incoming.title : fallback.title,
+    description:
+      typeof incoming.description === 'string'
+        ? incoming.description
+        : fallback.description,
+    list:
+      normalizedList.length > 0
+        ? normalizedList
+        : fallback.list.map((item) => ({
+            id: item.id,
+            question: item.question,
+            answer: [...item.answer],
+          })),
+  };
+}
+
 export function mergeCustomPhotosState(
   raw?: Partial<CustomPhotosState> | null
 ): CustomPhotosState {
@@ -78,6 +157,7 @@ export function mergeCustomPhotosState(
       ...DEFAULT_PHOTOS_STATE,
       groomText: mergeProfileText(DEFAULT_PHOTOS_STATE.groomText),
       brideText: mergeProfileText(DEFAULT_PHOTOS_STATE.brideText),
+      interview: mergeInterviewData(DEFAULT_PHOTOS_STATE.interview),
       gallery: [...DEFAULT_PHOTOS_STATE.gallery],
     };
   }
@@ -86,6 +166,7 @@ export function mergeCustomPhotosState(
     ...raw,
     groomText: mergeProfileText(DEFAULT_PHOTOS_STATE.groomText, raw.groomText),
     brideText: mergeProfileText(DEFAULT_PHOTOS_STATE.brideText, raw.brideText),
+    interview: mergeInterviewData(DEFAULT_PHOTOS_STATE.interview, raw.interview),
     gallery:
       Array.isArray(raw.gallery) && raw.gallery.length > 0
         ? raw.gallery
