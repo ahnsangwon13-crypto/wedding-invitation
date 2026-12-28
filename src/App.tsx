@@ -29,10 +29,10 @@ export const App: React.FC = () => {
     const params = new URLSearchParams(window.location.search);
     return params.get('admin') === '1';
   });
-  const [guestMode, setGuestMode] = useState<boolean>(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('guest') === '1';
-  });
+  const isUrlEditMode =
+    new URLSearchParams(window.location.search).get('edit') === '1';
+
+  const [guestMode, setGuestMode] = useState<boolean>(() => !isUrlEditMode);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const cloudPushTimer = useRef<number | null>(null);
@@ -168,9 +168,6 @@ export const App: React.FC = () => {
     [openEditor]
   );
 
-  const isUrlForcedGuest =
-    new URLSearchParams(window.location.search).get('guest') === '1';
-
   return (
     <div className="page-backdrop is-format-2">
       <main className="mcard-shell is-format-2">
@@ -185,7 +182,7 @@ export const App: React.FC = () => {
               <ImagePlus size={13} />
               <span>사진 편집</span>
             </button>
-          ) : !isUrlForcedGuest ? (
+          ) : isUrlEditMode ? (
             <button
               type="button"
               className="floating-edit-pill subtle"

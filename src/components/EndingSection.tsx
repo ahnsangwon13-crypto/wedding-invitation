@@ -63,7 +63,7 @@ export const EndingSection: React.FC<EndingSectionProps> = ({
   };
 
   const getShareUrl = () =>
-    `${window.location.origin}${window.location.pathname}?guest=1`;
+    `${window.location.origin}${window.location.pathname}`;
 
   const copyLink = async () => {
     const shareUrl = getShareUrl();
